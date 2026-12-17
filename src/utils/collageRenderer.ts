@@ -1,0 +1,704 @@
+import { drawBackgroundOnCanvas } from '../assets/assetRegistry'
+import type {
+  CollageLayer,
+  DoodleLayer,
+  PhotoLayer,
+  PhotoMaskId,
+  StickerLayer,
+  TextLayer,
+  WidgetLayer,
+} from '../types'
+
+const FILTER_MAP: Record<PhotoLayer['filter'], string> = {
+  none: 'none',
+  warm: 'sepia(0.18) saturate(1.15) brightness(1.03)',
+  film: 'contrast(1.08) saturate(0.92) sepia(0.12)',
+  vintage: 'sepia(0.35) contrast(0.95) brightness(0.98)',
+  bw: 'grayscale(1) contrast(1.08)',
+  cream: 'brightness(1.06) contrast(0.94) saturate(0.88) sepia(0.08)',
+}
+
+const FONT_MAP: Record<TextLayer['fontFamily'], string> = {
+  sans: '"Noto Sans SC", sans-serif',
+  serif: '"Noto Serif SC", Georgia, serif',
+  hand: '"Ma Shan Zheng", "Caveat", cursive',
+  caveat: '"Caveat", "Ma Shan Zheng", cursive',
+}
+
+function traceMaskPath(
+  ctx: CanvasRenderingContext2D,
+  mask: PhotoMaskId,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  customRadius?: number
+) {
+  ctx.beginPath()
+  if (mask === 'rect') {
+    if (customRadius && customRadius > 0) {
+      ctx.roundRect(x, y, w, h, Math.min(customRadius, Math.min(w, h) / 2))
+    } else {
+      ctx.rect(x, y, w, h)
+    }
+  } else if (mask === 'rounded') {
+    const r = customRadius && customRadius > 0 ? customRadius : Math.min(w, h) * 0.14
+    ctx.roundRect(x, y, w, h, Math.min(r, Math.min(w, h) / 2))
+  } else if (mask === 'circle') {
+    ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2)
+  } else if (mask === 'arch') {
+    const r = w / 2
+    ctx.moveTo(x, y + h)
+    ctx.lineTo(x, y + r)
+    ctx.arc(x + r, y + r, r, Math.PI, 0, false)
+    ctx.lineTo(x + w, y + h)
+    ctx.closePath()
+  } else if (mask === 'heart') {
+    const cx = x + w / 2
+    const topY = y + h * 0.28
+    ctx.moveTo(cx, y + h * 0.96)
+    ctx.bezierCurveTo(x + w * 0.05, y + h * 0.68, x, y + h * 0.36, x + w * 0.14, y + h * 0.16)
+    ctx.bezierCurveTo(x + w * 0.28, y - h * 0.02, x + w * 0.48, y + h * 0.06, cx, topY)
+    ctx.bezierCurveTo(x + w * 0.52, y + h * 0.06, x + w * 0.72, y - h * 0.02, x + w * 0.86, y + h * 0.16)
+    ctx.bezierCurveTo(x + w, y + h * 0.36, x + w * 0.95, y + h * 0.68, cx, y + h * 0.96)
+    ctx.closePath()
+  } else if (mask === 'star') {
+    const cx = x + w / 2
+    const cy = y + h / 2
+    const outerR = Math.min(w, h) / 2
+    const innerR = outerR * 0.44
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR
+      const angle = (Math.PI / 5) * i - Math.PI / 2
+      const px = cx + Math.cos(angle) * r
+      const py = cy + Math.sin(angle) * r
+      if (i === 0) ctx.moveTo(px, py)
+      else ctx.lineTo(px, py)
+    }
+    ctx.closePath()
+  }
+}
+
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const imgRatio = img.width / img.height
+  const boxRatio = w / h
+  let sx = 0
+  let sy = 0
+  let sw = img.width
+  let sh = img.height
+
+  if (imgRatio > boxRatio) {
+    sw = img.height * boxRatio
+    sx = (img.width - sw) / 2
+  } else {
+    sh = img.width / boxRatio
+    sy = (img.height - sh) / 2
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h)
+}
+
+function drawPhotoLayer(
+  ctx: CanvasRenderingContext2D,
+  layer: PhotoLayer,
+  img: HTMLImageElement | undefined
+) {
+  const w = layer.width
+  const h = layer.height
+  const hw = w / 2
+  const hh = h / 2
+
+  ctx.save()
+  ctx.translate(layer.x, layer.y)
+  ctx.rotate((layer.rotation * Math.PI) / 180)
+  ctx.globalAlpha = layer.opacity
+
+  if (layer.shadow) {
+    ctx.shadowColor = 'rgba(47, 42, 38, 0.22)'
+    ctx.shadowBlur = 22
+    ctx.shadowOffsetY = 8
+  }
+
+  // Frame chrome
+  let imgX = -hw
+  let imgY = -hh
+  let imgW = w
+  let imgH = h
+
+  if (layer.frame === 'polaroid') {
+    const pad = Math.min(w, h) * 0.065
+    const bottomPad = Math.min(w, h) * 0.21
+    ctx.fillStyle = '#FFFDF9'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 8)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#EAE0D2'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    imgX = -hw + pad
+    imgY = -hh + pad
+    imgW = w - pad * 2
+    imgH = h - pad - bottomPad
+  } else if (layer.frame === 'minimal-mat') {
+    const pad = Math.min(w, h) * 0.085
+    ctx.fillStyle = '#FCF9F2'
+    ctx.fillRect(-hw, -hh, w, h)
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#E5DAC8'
+    ctx.lineWidth = 2
+    ctx.strokeRect(-hw, -hh, w, h)
+
+    imgX = -hw + pad
+    imgY = -hh + pad
+    imgW = w - pad * 2
+    imgH = h - pad * 2
+  } else if (layer.frame === 'film') {
+    const padX = w * 0.11
+    const padY = h * 0.06
+    ctx.fillStyle = '#252220'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 6)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+
+    // Sprocket holes
+    ctx.fillStyle = '#F6F1E9'
+    const holeCount = 6
+    const holeW = padX * 0.48
+    const holeH = (h - padY * 2) / (holeCount * 1.9)
+    for (let i = 0; i < holeCount; i++) {
+      const hy = -hh + padY + i * ((h - padY * 2) / holeCount) + holeH * 0.35
+      ctx.beginPath()
+      ctx.roundRect(-hw + padX * 0.26, hy, holeW, holeH, 3)
+      ctx.roundRect(hw - padX * 0.74, hy, holeW, holeH, 3)
+      ctx.fill()
+    }
+
+    imgX = -hw + padX
+    imgY = -hh + padY
+    imgW = w - padX * 2
+    imgH = h - padY * 2
+  } else if (layer.frame === 'lace') {
+    const pad = Math.min(w, h) * 0.075
+    ctx.fillStyle = '#FFFDF9'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 14)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+
+    // Scalloped lace border dots
+    ctx.strokeStyle = '#E8D9C5'
+    ctx.lineWidth = 3
+    ctx.setLineDash([8, 6])
+    ctx.strokeRect(-hw + 8, -hh + 8, w - 16, h - 16)
+    ctx.setLineDash([])
+
+    const r = 9
+    ctx.fillStyle = '#FFFDF9'
+    for (let x = -hw + 12; x <= hw - 12; x += 20) {
+      ctx.beginPath()
+      ctx.arc(x, -hh, r, 0, Math.PI * 2)
+      ctx.arc(x, hh, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    for (let y = -hh + 12; y <= hh - 12; y += 20) {
+      ctx.beginPath()
+      ctx.arc(-hw, y, r, 0, Math.PI * 2)
+      ctx.arc(hw, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    imgX = -hw + pad
+    imgY = -hh + pad
+    imgW = w - pad * 2
+    imgH = h - pad * 2
+  } else if (layer.frame === 'plaid') {
+    const pad = Math.min(w, h) * 0.08
+    ctx.fillStyle = '#9E2A2B'
+    ctx.fillRect(-hw, -hh, w, h)
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = 'rgba(243, 212, 147, 0.55)'
+    ctx.lineWidth = 3
+    for (let x = -hw; x < hw; x += 26) {
+      ctx.beginPath()
+      ctx.moveTo(x, -hh)
+      ctx.lineTo(x, hh)
+      ctx.stroke()
+    }
+    for (let y = -hh; y < hh; y += 26) {
+      ctx.beginPath()
+      ctx.moveTo(-hw, y)
+      ctx.lineTo(hw, y)
+      ctx.stroke()
+    }
+    imgX = -hw + pad
+    imgY = -hh + pad
+    imgW = w - pad * 2
+    imgH = h - pad * 2
+  }
+
+  // Sticker outline around mask (for borderMode when frame === 'none' or 'rounded-shadow')
+  const effectiveMask: PhotoMaskId =
+    layer.frame === 'rounded-shadow' && layer.mask === 'rect' ? 'rounded' : layer.mask
+
+  if (layer.borderMode !== 'none' && layer.frame === 'none') {
+    ctx.save()
+    traceMaskPath(ctx, effectiveMask, imgX, imgY, imgW, imgH, layer.borderRadius)
+    ctx.lineWidth = Math.max(8, layer.borderWidth * 2)
+    ctx.lineJoin = 'round'
+    if (layer.borderMode === 'dashed') {
+      ctx.strokeStyle = '#FFFDF8'
+      ctx.setLineDash([14, 10])
+    } else {
+      ctx.strokeStyle = layer.borderMode === 'cream' ? '#FAF1DF' : '#FFFFFF'
+    }
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  // Draw clipped photo
+  ctx.save()
+  ctx.shadowColor = 'transparent'
+  traceMaskPath(ctx, effectiveMask, imgX, imgY, imgW, imgH, layer.borderRadius)
+  ctx.clip()
+
+  if (img) {
+    ctx.filter = FILTER_MAP[layer.filter] || 'none'
+    drawCoverImage(ctx, img, imgX, imgY, imgW, imgH)
+    ctx.filter = 'none'
+  } else {
+    ctx.fillStyle = '#E8DFD2'
+    ctx.fillRect(imgX, imgY, imgW, imgH)
+  }
+  ctx.restore()
+
+  // Polaroid subtle caption
+  if (layer.frame === 'polaroid' && layer.caption) {
+    ctx.shadowColor = 'transparent'
+    ctx.fillStyle = '#5B5148'
+    ctx.font = `500 ${Math.max(18, Math.round(w * 0.075))}px "Ma Shan Zheng", "Caveat", cursive`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(layer.caption, 0, hh - Math.min(w, h) * 0.105)
+  }
+
+  ctx.restore()
+}
+
+function drawStickerLayer(
+  ctx: CanvasRenderingContext2D,
+  layer: StickerLayer,
+  img: HTMLImageElement | undefined
+) {
+  if (!img) return
+  ctx.save()
+  ctx.translate(layer.x, layer.y)
+  ctx.rotate((layer.rotation * Math.PI) / 180)
+  ctx.globalAlpha = layer.opacity
+
+  if (layer.borderMode !== 'none') {
+    // Soft crisp sticker halo border
+    const haloColor = layer.borderMode === 'cream' ? '#FAF1DF' : '#FFFFFF'
+    ctx.shadowColor = haloColor
+    ctx.shadowBlur = 0
+    const offsets = [
+      [-4, 0],
+      [4, 0],
+      [0, -4],
+      [0, 4],
+      [-3, -3],
+      [3, -3],
+      [-3, 3],
+      [3, 3],
+    ]
+    for (const [ox, oy] of offsets) {
+      ctx.shadowOffsetX = ox
+      ctx.shadowOffsetY = oy
+      ctx.drawImage(img, -layer.width / 2, -layer.height / 2, layer.width, layer.height)
+    }
+  }
+
+  if (layer.shadow) {
+    ctx.shadowColor = 'rgba(47, 42, 38, 0.2)'
+    ctx.shadowBlur = 14
+    ctx.shadowOffsetX = 0
+    ctx.shadowOffsetY = 6
+  } else {
+    ctx.shadowColor = 'transparent'
+  }
+
+  ctx.drawImage(img, -layer.width / 2, -layer.height / 2, layer.width, layer.height)
+  ctx.restore()
+}
+
+function drawTextLayer(ctx: CanvasRenderingContext2D, layer: TextLayer) {
+  ctx.save()
+  ctx.translate(layer.x, layer.y)
+  ctx.rotate((layer.rotation * Math.PI) / 180)
+  ctx.globalAlpha = layer.opacity
+
+  const weight = layer.bold ? '700' : '500'
+  ctx.font = `${weight} ${layer.fontSize}px ${FONT_MAP[layer.fontFamily]}`
+  ctx.textAlign = layer.align
+  ctx.textBaseline = 'middle'
+
+  const lines = layer.text.split('\n')
+  const lineHeight = layer.fontSize * 1.32
+  const totalH = lines.length * lineHeight
+  const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40)
+
+  if (layer.bgColor && layer.bgColor !== 'transparent') {
+    const padX = layer.fontSize * 0.55
+    const padY = layer.fontSize * 0.35
+    ctx.fillStyle = layer.bgColor
+    ctx.beginPath()
+    ctx.roundRect(-maxW / 2 - padX, -totalH / 2 - padY, maxW + padX * 2, totalH + padY * 2, 16)
+    ctx.fill()
+  }
+
+  const startY = -totalH / 2 + lineHeight / 2
+  const textX = layer.align === 'left' ? -maxW / 2 : layer.align === 'right' ? maxW / 2 : 0
+
+  lines.forEach((line, idx) => {
+    const ly = startY + idx * lineHeight
+    if (layer.stroke) {
+      ctx.lineWidth = Math.max(4, layer.fontSize * 0.14)
+      ctx.strokeStyle = '#FFFDF8'
+      ctx.lineJoin = 'round'
+      ctx.strokeText(line, textX, ly)
+    }
+    ctx.fillStyle = layer.color
+    ctx.fillText(line, textX, ly)
+  })
+
+  ctx.restore()
+}
+
+function drawDoodleLayer(ctx: CanvasRenderingContext2D, layer: DoodleLayer) {
+  if (layer.points.length < 2) return
+  ctx.save()
+  ctx.globalAlpha = layer.opacity
+  ctx.strokeStyle = layer.strokeColor
+  ctx.lineWidth = layer.strokeWidth
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  if (layer.dashed) {
+    ctx.setLineDash([layer.strokeWidth * 1.8, layer.strokeWidth * 1.6])
+  }
+  ctx.beginPath()
+  ctx.moveTo(layer.points[0].x, layer.points[0].y)
+  for (let i = 1; i < layer.points.length; i++) {
+    ctx.lineTo(layer.points[i].x, layer.points[i].y)
+  }
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawWidgetLayer(ctx: CanvasRenderingContext2D, layer: WidgetLayer) {
+  const w = layer.width
+  const h = layer.height
+  const hw = w / 2
+  const hh = h / 2
+
+  ctx.save()
+  ctx.translate(layer.x, layer.y)
+  ctx.rotate((layer.rotation * Math.PI) / 180)
+  ctx.globalAlpha = layer.opacity
+
+  if (layer.widgetKind === 'music') {
+    // Liquid Glass Music Player Widget
+    ctx.shadowColor = 'rgba(65, 95, 130, 0.22)'
+    ctx.shadowBlur = 24
+    ctx.shadowOffsetY = 8
+
+    const grad = ctx.createLinearGradient(-hw, -hh, hw, hh)
+    grad.addColorStop(0, 'rgba(225, 242, 252, 0.86)')
+    grad.addColorStop(0.5, 'rgba(196, 224, 246, 0.78)')
+    grad.addColorStop(1, 'rgba(244, 236, 250, 0.86)')
+    ctx.fillStyle = grad
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, Math.min(w, h) * 0.34)
+    ctx.fill()
+
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'
+    ctx.lineWidth = 4
+    ctx.stroke()
+
+    // Specular liquid gloss highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'
+    ctx.beginPath()
+    ctx.ellipse(-hw * 0.3, -hh * 0.62, w * 0.32, h * 0.14, -0.06, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Mini album cover art tile
+    const artSize = h * 0.56
+    const artX = -hw + h * 0.22
+    const artY = -artSize / 2
+    ctx.fillStyle = layer.accentColor || '#6B9AD0'
+    ctx.beginPath()
+    ctx.roundRect(artX, artY, artSize, artSize, 14)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'
+    ctx.font = `700 ${Math.round(artSize * 0.42)}px Georgia, serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('♪', artX + artSize / 2, artY + artSize / 2 + 2)
+
+    // Song title & artist
+    const textX = artX + artSize + 20
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#24303F'
+    ctx.font = `700 ${Math.max(18, Math.round(h * 0.17))}px "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.title || 'Cream Afternoon', textX, -hh * 0.3)
+
+    ctx.fillStyle = 'rgba(36, 48, 63, 0.65)'
+    ctx.font = `500 ${Math.max(13, Math.round(h * 0.115))}px "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.subtitle || 'Lo-Fi Radio · 02:14', textX, -hh * 0.02)
+
+    // Progress bar
+    const barW = hw - textX - 24
+    const barY = hh * 0.24
+    ctx.fillStyle = 'rgba(36, 48, 63, 0.16)'
+    ctx.beginPath()
+    ctx.roundRect(textX, barY, Math.max(60, barW), 6, 3)
+    ctx.fill()
+    ctx.fillStyle = '#24303F'
+    ctx.beginPath()
+    ctx.roundRect(textX, barY, Math.max(30, barW * 0.58), 6, 3)
+    ctx.fill()
+
+    // Playback icons
+    ctx.font = `700 ${Math.max(14, Math.round(h * 0.14))}px sans-serif`
+    ctx.textAlign = 'center'
+    const ctrlX = textX + Math.max(60, barW) / 2
+    ctx.fillText('⏮   ⏸   ⏭', ctrlX, hh * 0.58)
+  } else if (layer.widgetKind === 'calendar') {
+    // Cream Daily Calendar Note Widget
+    ctx.shadowColor = 'rgba(47, 42, 38, 0.18)'
+    ctx.shadowBlur = 20
+    ctx.shadowOffsetY = 8
+
+    ctx.fillStyle = '#FDFBF7'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 16)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#E2D8C8'
+    ctx.lineWidth = 3
+    ctx.stroke()
+
+    // Top accent header
+    const headerH = h * 0.27
+    ctx.fillStyle = layer.accentColor || '#C85A4B'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, headerH, [16, 16, 0, 0])
+    ctx.fill()
+
+    // Binder holes
+    ctx.fillStyle = '#FDFBF7'
+    ctx.beginPath()
+    ctx.arc(-hw * 0.55, -hh + headerH * 0.5, 6, 0, Math.PI * 2)
+    ctx.arc(hw * 0.55, -hh + headerH * 0.5, 6, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = '#FDFBF7'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = `700 ${Math.max(15, Math.round(h * 0.1))}px monospace`
+    ctx.fillText(layer.meta || 'DECEMBER 2026', 0, -hh + headerH * 0.52)
+
+    // Big Day Number
+    ctx.fillStyle = '#24211E'
+    ctx.font = `700 ${Math.max(48, Math.round(h * 0.38))}px "Instrument Serif", Georgia, serif`
+    ctx.fillText(layer.title || '16', 0, hh * 0.08)
+
+    // Handwritten note line
+    ctx.fillStyle = '#756C63'
+    ctx.font = `500 ${Math.max(16, Math.round(h * 0.11))}px "Ma Shan Zheng", "Caveat", cursive`
+    ctx.fillText(layer.subtitle || '今天也很开心 ✦', 0, hh * 0.68)
+  } else if (layer.widgetKind === 'film-exif') {
+    // Vintage Film EXIF Strip
+    ctx.shadowColor = 'rgba(20, 18, 16, 0.22)'
+    ctx.shadowBlur = 16
+    ctx.shadowOffsetY = 6
+    ctx.fillStyle = '#221F1D'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 10)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+
+    ctx.strokeStyle = 'rgba(255, 162, 68, 0.45)'
+    ctx.lineWidth = 2
+    ctx.strokeRect(-hw + 8, -hh + 8, w - 16, h - 16)
+
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#FFA447'
+    ctx.font = `700 ${Math.max(16, Math.round(h * 0.26))}px monospace`
+    ctx.fillText(layer.title || 'PORTRA 400 · 36A', -hw + 24, -hh * 0.22)
+
+    ctx.fillStyle = '#E6DDD0'
+    ctx.font = `500 ${Math.max(13, Math.round(h * 0.18))}px monospace`
+    ctx.fillText(layer.subtitle || '35mm  f/2.8  1/250s', -hw + 24, hh * 0.34)
+
+    ctx.textAlign = 'right'
+    ctx.fillStyle = '#FFA447'
+    ctx.fillText(layer.meta || "'26 12 16", hw - 24, hh * 0.34)
+  } else if (layer.widgetKind === 'retro-window') {
+    // Retro Cream Desktop Window
+    ctx.shadowColor = 'rgba(36, 33, 30, 0.18)'
+    ctx.shadowBlur = 18
+    ctx.shadowOffsetY = 7
+
+    ctx.fillStyle = '#FAF6EE'
+    ctx.fillRect(-hw, -hh, w, h)
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#24211E'
+    ctx.lineWidth = 3
+    ctx.strokeRect(-hw, -hh, w, h)
+
+    const barH = h * 0.22
+    ctx.fillStyle = layer.accentColor || '#E8DEC9'
+    ctx.fillRect(-hw, -hh, w, barH)
+    ctx.beginPath()
+    ctx.moveTo(-hw, -hh + barH)
+    ctx.lineTo(hw, -hh + barH)
+    ctx.stroke()
+
+    // Window dots
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath()
+      ctx.arc(-hw + 22 + i * 20, -hh + barH / 2, 5, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+
+    ctx.fillStyle = '#24211E'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = `600 ${Math.max(13, Math.round(h * 0.1))}px monospace`
+    ctx.fillText(layer.title || 'memory.exe', 0, -hh + barH / 2)
+
+    ctx.font = `500 ${Math.max(16, Math.round(h * 0.14))}px "Noto Serif SC", serif`
+    ctx.fillText(layer.subtitle || '把这一刻永久存档 ✦', 0, hh * 0.08)
+
+    // Mini OK button
+    const btnW = w * 0.34
+    const btnH = h * 0.2
+    ctx.fillStyle = '#24211E'
+    ctx.fillRect(-btnW / 2, hh * 0.44, btnW, btnH)
+    ctx.fillStyle = '#FDFBF8'
+    ctx.font = `600 ${Math.max(12, Math.round(h * 0.095))}px monospace`
+    ctx.fillText(layer.meta || 'SAVE ✓', 0, hh * 0.44 + btnH / 2)
+  }
+
+  ctx.restore()
+}
+
+export interface RenderCollageOptions {
+  logicalWidth: number
+  logicalHeight: number
+  screens: number
+  backgroundId: string
+  customBgImg?: HTMLImageElement | null
+  layers: CollageLayer[]
+  imageCache: Map<string, HTMLImageElement>
+  selectedLayerId?: string | null
+  showGuides?: boolean
+}
+
+export function renderCollageToCanvas(
+  canvas: HTMLCanvasElement,
+  opts: RenderCollageOptions
+) {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  const { logicalWidth, logicalHeight, screens, backgroundId, customBgImg, layers, imageCache } = opts
+  const scaleX = canvas.width / logicalWidth
+  const scaleY = canvas.height / logicalHeight
+
+  ctx.save()
+  ctx.scale(scaleX, scaleY)
+
+  // 1. Background
+  drawBackgroundOnCanvas(ctx, backgroundId, logicalWidth, logicalHeight, customBgImg)
+
+  // 2. Layers
+  for (const layer of layers) {
+    if (!layer.visible) continue
+    if (layer.type === 'photo') {
+      drawPhotoLayer(ctx, layer, imageCache.get(layer.src))
+    } else if (layer.type === 'sticker') {
+      drawStickerLayer(ctx, layer, imageCache.get(layer.src))
+    } else if (layer.type === 'text') {
+      drawTextLayer(ctx, layer)
+    } else if (layer.type === 'doodle') {
+      drawDoodleLayer(ctx, layer)
+    } else if (layer.type === 'widget') {
+      drawWidgetLayer(ctx, layer)
+    }
+  }
+
+  // 3. Multi-screen dashed seam guides (preview only)
+  if (opts.showGuides && screens > 1) {
+    const screenW = logicalWidth / screens
+    ctx.save()
+    ctx.strokeStyle = 'rgba(47, 42, 38, 0.35)'
+    ctx.lineWidth = 3
+    ctx.setLineDash([12, 10])
+    for (let i = 1; i < screens; i++) {
+      const gx = i * screenW
+      ctx.beginPath()
+      ctx.moveTo(gx, 0)
+      ctx.lineTo(gx, logicalHeight)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  // 4. Selection bounding box (preview only)
+  if (opts.showGuides && opts.selectedLayerId) {
+    const sel = layers.find((l) => l.id === opts.selectedLayerId)
+    if (sel && sel.type !== 'doodle') {
+      ctx.save()
+      ctx.translate(sel.x, sel.y)
+      ctx.rotate((sel.rotation * Math.PI) / 180)
+      ctx.strokeStyle = '#C98A3A'
+      ctx.lineWidth = 4
+      ctx.setLineDash([10, 6])
+      ctx.strokeRect(-sel.width / 2 - 6, -sel.height / 2 - 6, sel.width + 12, sel.height + 12)
+      ctx.setLineDash([])
+
+      // Resize handle (bottom-right)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.strokeStyle = '#C98A3A'
+      ctx.lineWidth = 4
+      ctx.beginPath()
+      ctx.arc(sel.width / 2 + 6, sel.height / 2 + 6, 16, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+
+      // Rotate handle (top-center)
+      ctx.beginPath()
+      ctx.moveTo(0, -sel.height / 2 - 6)
+      ctx.lineTo(0, -sel.height / 2 - 42)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(0, -sel.height / 2 - 48, 15, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+
+  ctx.restore()
+}
