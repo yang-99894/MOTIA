@@ -23,6 +23,8 @@ const FourPointStar: React.FC<{ className?: string }> = ({ className = 'h-4 w-4'
   </svg>
 )
 
+const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   onNavigate,
   projectCount,
@@ -228,7 +230,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="absolute left-6 top-16 z-10 w-32 cursor-grab -rotate-[11deg] overflow-hidden border border-[#DCD6C8] bg-[#D8D3C8] p-1 shadow-[0_14px_30px_rgba(41,42,39,0.16)] active:cursor-grabbing sm:left-10 sm:top-14 sm:w-40"
             >
               <img
-                src="/assets/hero/vintage-arch.jpg"
+                src={assetUrl('assets/hero/vintage-arch.jpg')}
                 alt="Vintage monochrome architecture"
                 draggable={false}
                 className="aspect-[2/3] w-full object-cover grayscale contrast-105"
@@ -255,7 +257,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="absolute right-4 top-16 z-10 w-32 cursor-grab rotate-[7deg] overflow-hidden border border-[#DCD6C8] bg-[#A9B0AF] shadow-[0_12px_28px_rgba(41,42,39,0.14)] active:cursor-grabbing sm:right-6 sm:w-38"
             >
               <img
-                src="/assets/hero/botanical-card.jpg"
+                src={assetUrl('assets/hero/botanical-card.jpg')}
                 alt="Botanical pressed flower"
                 draggable={false}
                 className="aspect-[3/4] w-full object-cover"
@@ -282,7 +284,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <div className="aspect-[4/4.3] w-full overflow-hidden bg-[#A9C9D0]/30">
                 <img
-                  src="/assets/hero/sea-polaroid.jpg"
+                  src={assetUrl('assets/hero/sea-polaroid.jpg')}
                   alt="MOTIA Polaroid"
                   draggable={false}
                   className="h-full w-full object-cover"
@@ -316,7 +318,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               <div className="aspect-[4/5] w-full overflow-hidden bg-[#A9C9D0]/40">
                 <img
-                  src="/assets/hero/sea-polaroid.jpg"
+                  src={assetUrl('assets/hero/sea-polaroid.jpg')}
                   alt="Mini stamp photo"
                   draggable={false}
                   className="h-full w-full scale-125 object-cover object-top"
@@ -390,7 +392,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           >
             <div className="relative h-20 w-20 shrink-0 -rotate-3 overflow-hidden border-4 border-white bg-[#A9C9D0]/30 shadow-md">
               <img
-                src="/assets/hero/sea-polaroid.jpg"
+                src={assetUrl('assets/hero/sea-polaroid.jpg')}
                 alt=""
                 className="h-full w-full object-cover"
               />

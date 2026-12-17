@@ -22,6 +22,8 @@ const makePlaceholderPhoto = (label: string, bg: string, accent: string) =>
     </svg>
   `.trim())}`
 
+const heroAsset = (file: string) => `${import.meta.env.BASE_URL}assets/hero/${file}`
+
 const getSticker = (id: string) =>
   OFFICIAL_STICKERS.find((s) => s.id === id)?.src || OFFICIAL_STICKERS[0].src
 
@@ -146,7 +148,7 @@ export const OFFICIAL_TEMPLATES: CollageTemplate[] = [
         id: uid('p1'),
         type: 'photo',
         name: '主拍立得',
-        src: '/assets/hero/sea-polaroid.jpg',
+        src: heroAsset('sea-polaroid.jpg'),
         x: 470,
         y: 710,
         width: 580,
@@ -233,7 +235,7 @@ export const OFFICIAL_TEMPLATES: CollageTemplate[] = [
         id: uid('p1'),
         type: 'photo',
         name: '背景氛围照',
-        src: '/assets/hero/sea-polaroid.jpg',
+        src: heroAsset('sea-polaroid.jpg'),
         x: 540,
         y: 780,
         width: 740,
@@ -300,7 +302,7 @@ export const OFFICIAL_TEMPLATES: CollageTemplate[] = [
         id: uid('p1'),
         type: 'photo',
         name: '第 1 屏主图',
-        src: '/assets/hero/sea-polaroid.jpg',
+        src: heroAsset('sea-polaroid.jpg'),
         x: 640,
         y: 720,
         width: 720,
@@ -321,7 +323,7 @@ export const OFFICIAL_TEMPLATES: CollageTemplate[] = [
         id: uid('p2'),
         type: 'photo',
         name: '跨接缝照片',
-        src: '/assets/hero/botanical-card.jpg',
+        src: heroAsset('botanical-card.jpg'),
         x: 1580,
         y: 660,
         width: 680,
