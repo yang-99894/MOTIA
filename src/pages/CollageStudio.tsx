@@ -2309,17 +2309,17 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       </aside>
 
       {/* =========================================================
-          MOBILE: ProCCD-STYLE SLIDE-UP BOTTOM SHEET + THUMB TOOLBAR
+          MOBILE: ProCCD-STYLE SLIDE-UP BOTTOM SHEET + FLOATING THUMB DOCK
          ========================================================= */}
       <AnimatePresence>
         {mobileSheet && (
           <motion.div
             key="mobile-sheet"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
+            initial={{ y: '100%', opacity: 0.6 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '100%', opacity: 0.6 }}
             transition={SPRING_SNAPPY}
-            className="fixed inset-x-0 bottom-[64px] z-30 flex max-h-[50dvh] flex-col rounded-t-[24px] border-t border-[#E5E0D5] bg-[#FAF8F3]/98 shadow-[0_-12px_36px_rgba(41,42,39,0.12)] backdrop-blur-md md:hidden"
+            className="fixed inset-x-2.5 bottom-[92px] z-30 flex max-h-[48dvh] flex-col rounded-[24px] border border-[#E5E0D5] bg-[#FAF8F3]/98 shadow-[0_12px_40px_rgba(41,42,39,0.16)] backdrop-blur-md md:hidden"
           >
             <div className="flex items-center justify-between px-4 pb-1 pt-2.5">
               <div className="h-1 w-9 rounded-full bg-[#D8D2C5]" />
@@ -2342,58 +2342,60 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Mobile ProCCD-Style Bottom Thumb Dock */}
-      <div className="z-30 flex h-[64px] shrink-0 items-center gap-2 border-t border-[#E5E0D5] bg-[#FAF8F3]/96 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-        {/* Sticky Left Circular Add-Photo Button (like ProCCD!) */}
-        <label className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#292A27] text-[#FAF8F3] shadow-sm active:scale-95">
-          <ImagePlus className="h-4 w-4" />
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={handlePhotoUpload}
-          />
-        </label>
+      {/* Mobile ProCCD-Style Floating Capsule Bottom Dock (lifted comfortably off bottom edge) */}
+      <div className="z-30 shrink-0 px-3 pb-[max(22px,calc(env(safe-area-inset-bottom)+14px))] pt-1 md:hidden">
+        <div className="floating-studio-panel flex h-[60px] items-center gap-2 rounded-full! px-2.5">
+          {/* Sticky Left Circular Add-Photo Button (like ProCCD!) */}
+          <label className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#292A27] text-[#FAF8F3] shadow-sm active:scale-95">
+            <ImagePlus className="h-4 w-4" />
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={handlePhotoUpload}
+            />
+          </label>
 
-        {/* Horizontally Scrollable Single-Line Tool Strip */}
-        <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto py-1">
-          {RAIL_ITEMS.map((item) => {
-            const Icon = item.icon
-            const active = mobileSheet === item.id
-            return (
+          {/* Horizontally Scrollable Single-Line Tool Strip */}
+          <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto pr-1">
+            {RAIL_ITEMS.map((item) => {
+              const Icon = item.icon
+              const active = mobileSheet === item.id
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setMobileSheet((prev) => (prev === item.id ? null : item.id))
+                    if (item.id !== 'doodle') setDoodleActive(false)
+                  }}
+                  className={`flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-medium transition ${
+                    active
+                      ? 'bg-[#292A27] text-[#FAF8F3]'
+                      : 'text-[#5A534B] active:bg-[#EFEAE0]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              )
+            })}
+            {selectedLayer && (
               <button
-                key={item.id}
-                onClick={() => {
-                  setMobileSheet((prev) => (prev === item.id ? null : item.id))
-                  if (item.id !== 'doodle') setDoodleActive(false)
-                }}
-                className={`flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[10px] font-medium transition ${
-                  active
-                    ? 'bg-[#292A27] text-[#FAF8F3]'
-                    : 'text-[#5A534B] active:bg-[#EFEAE0]'
+                onClick={() =>
+                  setMobileSheet((prev) => (prev === 'inspector' ? null : 'inspector'))
+                }
+                className={`flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-medium transition ${
+                  mobileSheet === 'inspector'
+                    ? 'bg-[#C85A4B] text-white'
+                    : 'bg-[#F2E6E2] text-[#9E4135]'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <SlidersHorizontal className="h-4 w-4 shrink-0" />
+                <span>属性</span>
               </button>
-            )
-          })}
-          {selectedLayer && (
-            <button
-              onClick={() =>
-                setMobileSheet((prev) => (prev === 'inspector' ? null : 'inspector'))
-              }
-              className={`flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[10px] font-medium transition ${
-                mobileSheet === 'inspector'
-                  ? 'bg-[#C85A4B] text-white'
-                  : 'bg-[#F2E6E2] text-[#9E4135]'
-              }`}
-            >
-              <SlidersHorizontal className="h-4 w-4 shrink-0" />
-              <span>属性</span>
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
