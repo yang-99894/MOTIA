@@ -33,6 +33,8 @@ import {
   AppWindow,
   BookTemplate,
   RefreshCw,
+  SlidersHorizontal,
+  X,
 } from 'lucide-react'
 import {
   ASPECT_RATIOS,
@@ -89,6 +91,8 @@ type LeftRailTab =
   | 'doodle'
   | 'favorites'
 
+type MobileSheetMode = LeftRailTab | 'inspector' | 'layers' | null
+
 const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
 export const CollageStudio: React.FC<CollageStudioProps> = ({
@@ -113,6 +117,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [railTab, setRailTab] = useState<LeftRailTab>('sticker')
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true)
+  const [mobileSheet, setMobileSheet] = useState<MobileSheetMode>(null)
   const [stickerCat, setStickerCat] = useState<'decor' | 'tape' | 'stamp'>('decor')
   const [customStickers, setCustomStickers] = useState<CustomStickerAsset[]>([])
 
@@ -135,7 +140,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const [cutoutStatus, setCutoutStatus] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
-  // Canvas & image cache
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const imageCacheRef = useRef<Map<string, HTMLImageElement>>(new Map())
   const customBgImgRef = useRef<HTMLImageElement | null>(null)
@@ -172,12 +176,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     window.setTimeout(() => setToast(null), 2200)
   }
 
-  // Load user custom stickers
   useEffect(() => {
     listCustomStickers().then(setCustomStickers).catch(() => {})
   }, [])
 
-  // Preload custom background image
   useEffect(() => {
     if (!customBackgroundUrl) {
       customBgImgRef.current = null
@@ -192,7 +194,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       .catch(() => {})
   }, [customBackgroundUrl])
 
-  // Preload layer images into cache
   useEffect(() => {
     let active = true
     const urls = new Set<string>()
@@ -218,7 +219,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     }
   }, [layers])
 
-  // Render preview canvas (incorporating paper physics tilt while dragging)
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -244,7 +244,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       showGuides: true,
     })
 
-    // Draw cobalt magnetic snap guidelines directly on preview canvas
     if (snapGuides.x !== undefined || snapGuides.y !== undefined) {
       const ctx = canvas.getContext('2d')
       if (ctx) {
@@ -283,7 +282,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     snapGuides,
   ])
 
-  // Debounced auto-save to IndexedDB whenever project has content
+  // Debounced auto-save
   const autoSaveTimerRef = useRef<number | null>(null)
   useEffect(() => {
     if (layers.length === 0) return
@@ -359,7 +358,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     window.setTimeout(() => setJellyPulse(false), 380)
   }
 
-  // Export HD PNG or multi-screen ZIP
   const handleExport = async (mode: 'single' | 'split-zip') => {
     setExporting(true)
     try {
@@ -425,14 +423,14 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     }
   }
 
-  // Register lightweight top bar controls into StudioHeader
+  // Register lightweight top bar controls (ProCCD-style clean header on mobile!)
   useEffect(() => {
     onRegisterHeaderActions(
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="hidden w-36 border-b border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-[#1E1B18] outline-none transition focus:border-[#1E1B18] sm:block"
+          className="hidden w-36 border-b border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-[#292A27] outline-none transition focus:border-[#292A27] sm:block"
           placeholder="项目名称"
         />
 
@@ -440,7 +438,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           <span
             className={`h-1.5 w-1.5 rounded-full ${
               saveState === 'saving'
-                ? 'bg-[#E6B33D] animate-pulse'
+                ? 'bg-[#E8CD83] animate-pulse'
                 : saveState === 'saved'
                   ? 'bg-[#4E9A6F]'
                   : 'bg-[#C9BFB0]'
@@ -449,41 +447,50 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           {saveState === 'saving' ? '保存中' : saveState === 'saved' ? '已自动保存' : '本地草稿'}
         </span>
 
-        <div className="flex items-center border border-[#DDD6C8] bg-[#FDFCF9]">
+        <div className="flex items-center rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-0.5">
           <button
             onClick={handleUndo}
             disabled={history.length === 0}
             title="撤销"
-            className="flex h-7 w-7 items-center justify-center text-[#4F4841] transition hover:bg-[#EFEAE0] disabled:opacity-30"
+            className="flex h-7 w-7 items-center justify-center text-[#4F4841] transition hover:text-[#292A27] disabled:opacity-30"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
-          <div className="h-4 w-px bg-[#DDD6C8]" />
+          <div className="h-3.5 w-px bg-[#DDD6C8]" />
           <button
             onClick={handleRedo}
             disabled={future.length === 0}
             title="重做"
-            className="flex h-7 w-7 items-center justify-center text-[#4F4841] transition hover:bg-[#EFEAE0] disabled:opacity-30"
+            className="flex h-7 w-7 items-center justify-center text-[#4F4841] transition hover:text-[#292A27] disabled:opacity-30"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
         </div>
 
+        {/* Mobile Layers Quick Button (like ProCCD top bar!) */}
+        <button
+          onClick={() => setMobileSheet((m) => (m === 'layers' ? null : 'layers'))}
+          title="图层"
+          className="flex h-7 w-7 items-center justify-center rounded-full border border-[#DDD6C8] bg-[#FAF8F3] text-[#4F4841] md:hidden"
+        >
+          <Layers className="h-3.5 w-3.5" />
+        </button>
+
         <motion.button
           whileTap={{ scale: 0.96 }}
           onClick={() => handleExport(screens > 1 ? 'split-zip' : 'single')}
           disabled={exporting}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#24211E] px-4 text-xs font-medium text-[#FDFBF8] shadow-[0_4px_14px_rgba(36,33,30,0.18)] transition hover:bg-[#3B3530] disabled:opacity-50"
+          className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#292A27] px-3.5 text-xs font-medium text-[#FAF8F3] shadow-[0_4px_14px_rgba(41,42,39,0.18)] transition hover:bg-[#3E403B] disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" />
-          <span>{screens > 1 ? `切图导出 (${screens}屏)` : '高清导出 +'}</span>
+          <span>{screens > 1 ? `切图(${screens}屏)` : '导出'}</span>
         </motion.button>
       </div>
     )
     return () => onRegisterHeaderActions(null)
   }, [title, saveState, history.length, future.length, screens, exporting, layers, backgroundId, ratio])
 
-  // Upload photos
+  // Layer actions
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
     if (files.length === 0) return
@@ -523,6 +530,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     commitLayers([...layers, ...newLayers])
     setSelectedId(newLayers[newLayers.length - 1].id)
     setDoodleActive(false)
+    setMobileSheet(null)
     triggerJellyFeedback()
     e.target.value = ''
   }
@@ -580,7 +588,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         text: 'WINTER\nJOURNAL',
         fontFamily: 'serif',
         fontSize: 92,
-        color: '#1E1B18',
+        color: '#292A27',
         bgColor: 'transparent',
         bold: true,
         stroke: false,
@@ -590,7 +598,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         text: '今日份奶油记录 ✦',
         fontFamily: 'hand',
         fontSize: 64,
-        color: '#2F2A26',
+        color: '#292A27',
         bgColor: 'transparent',
         bold: false,
         stroke: true,
@@ -600,7 +608,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         text: "'26 12 16",
         fontFamily: 'caveat',
         fontSize: 56,
-        color: '#D1493B',
+        color: '#C85A4B',
         bgColor: 'transparent',
         bold: true,
         stroke: false,
@@ -610,8 +618,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         text: 'DAILY PLOG',
         fontFamily: 'sans',
         fontSize: 40,
-        color: '#1E1B18',
-        bgColor: '#FDFCF9',
+        color: '#292A27',
+        bgColor: '#FAF8F3',
         bold: true,
         stroke: false,
       },
@@ -632,7 +640,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       locked: false,
       fontFamily: c.fontFamily || 'serif',
       fontSize: c.fontSize || 64,
-      color: c.color || '#1E1B18',
+      color: c.color || '#292A27',
       bgColor: c.bgColor || 'transparent',
       align: 'center',
       bold: Boolean(c.bold),
@@ -641,6 +649,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     commitLayers([...layers, layer])
     setSelectedId(layer.id)
     setDoodleActive(false)
+    setMobileSheet(null)
     triggerJellyFeedback()
   }
 
@@ -708,6 +717,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     commitLayers([...layers, layer])
     setSelectedId(layer.id)
     setDoodleActive(false)
+    setMobileSheet(null)
     triggerJellyFeedback()
   }
 
@@ -720,7 +730,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     commitLayers(built)
     setSelectedId(built[0]?.id || null)
     setDoodleActive(false)
-    showToast(`已套用模板「${tpl.name}」，点照片可直接替换`)
+    setMobileSheet(null)
+    showToast(`已套用模板「${tpl.name}」`)
   }
 
   const handleReplaceSelectedPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -768,7 +779,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       triggerJellyFeedback()
       showToast('抠图完成！已自动加上白色贴纸描边 ✦')
     } catch {
-      showToast('本地 AI 模型拉取受网络影响，可先点「极速去纯色底」试试')
+      showToast('本地 AI 模型拉取受网络影响，可先用「极速去纯色底」')
     } finally {
       setCutoutStatus(null)
     }
@@ -783,7 +794,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     }
     await saveCustomSticker(asset)
     setCustomStickers((prev) => [asset, ...prev])
-    showToast('已存入「素材收藏」，下次可直接复用 ✓')
+    showToast('已存入「素材收藏」✓')
   }
 
   const applyGridLayout = (cols: number) => {
@@ -818,7 +829,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     showToast(`已切换为 ${cols} 列网格布局`)
   }
 
-  // Pointer helpers with Paper Physics + Magnetic Snap
+  // Pointer helpers
   const getLogicalPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!
     const rect = canvas.getBoundingClientRect()
@@ -869,7 +880,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       return
     }
 
-    // Handles on selected layer
     if (selectedLayer && !selectedLayer.locked && selectedLayer.type !== 'doodle') {
       const rad = (-selectedLayer.rotation * Math.PI) / 180
       const dx = pt.x - selectedLayer.x
@@ -877,7 +887,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
       const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
 
-      if (Math.hypot(lx, ly - (-selectedLayer.height / 2 - 48)) < 36) {
+      if (Math.hypot(lx, ly - (-selectedLayer.height / 2 - 48)) < 42) {
         dragRef.current = {
           mode: 'rotate',
           layerId: selectedLayer.id,
@@ -892,7 +902,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         }
         return
       }
-      if (Math.hypot(lx - (selectedLayer.width / 2 + 6), ly - (selectedLayer.height / 2 + 6)) < 38) {
+      if (Math.hypot(lx - (selectedLayer.width / 2 + 6), ly - (selectedLayer.height / 2 + 6)) < 44) {
         dragRef.current = {
           mode: 'resize',
           layerId: selectedLayer.id,
@@ -909,7 +919,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       }
     }
 
-    // Hit test top-down
     for (let i = layers.length - 1; i >= 0; i--) {
       const l = layers[i]
       if (!l.visible || l.type === 'doodle') continue
@@ -918,8 +927,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       const dy = pt.y - l.y
       const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
       const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
-      if (Math.abs(lx) <= l.width / 2 + 16 && Math.abs(ly) <= l.height / 2 + 16) {
+      if (Math.abs(lx) <= l.width / 2 + 18 && Math.abs(ly) <= l.height / 2 + 18) {
         setSelectedId(l.id)
+        if (mobileSheet && mobileSheet !== 'inspector') setMobileSheet(null)
         if (!l.locked) {
           dragRef.current = {
             mode: 'move',
@@ -939,6 +949,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     }
 
     setSelectedId(null)
+    setMobileSheet(null)
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -963,13 +974,11 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       let nx = drag.origX + (pt.x - drag.startX)
       let ny = drag.origY + (pt.y - drag.startY)
 
-      // Paper Physics: velocity-based subtle tilt while dragging
       const vx = pt.x - drag.lastX
       drag.lastX = pt.x
       const clampedTilt = Math.max(-7, Math.min(7, vx * 0.22))
       setPaperTilt({ id: drag.layerId, tilt: clampedTilt })
 
-      // Magnetic Snap to screen centers, seams, and canvas midlines
       if (snapEnabled) {
         const threshold = 18
         const screenW = logicalWidth / screens
@@ -982,7 +991,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
         let guideX: number | undefined
         let guideY: number | undefined
-
         for (const sx of snapXs) {
           if (Math.abs(nx - sx) < threshold) {
             nx = sx
@@ -1048,7 +1056,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
   const deleteLayer = (id: string) => {
     commitLayers(layers.filter((l) => l.id !== id))
-    if (selectedId === id) setSelectedId(null)
+    if (selectedId === id) {
+      setSelectedId(null)
+      if (mobileSheet === 'inspector') setMobileSheet(null)
+    }
   }
 
   const RAIL_ITEMS: { id: LeftRailTab; label: string; icon: React.FC<{ className?: string }> }[] = [
@@ -1063,9 +1074,978 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     { id: 'favorites', label: '收藏', icon: Bookmark },
   ]
 
+  // Shared Tool Drawer Body (used in Desktop Left Drawer & Mobile Bottom Sheet)
+  const renderToolContent = (tab: LeftRailTab) => {
+    if (tab === 'templates') {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">一键同款模板</span>
+            <span className="font-mono-tech text-[10px] text-[#8A8177]">
+              {OFFICIAL_TEMPLATES.length} 套
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1">
+            {OFFICIAL_TEMPLATES.map((tpl) => (
+              <motion.button
+                key={tpl.id}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => handleApplyTemplate(tpl)}
+                className="flex w-full items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FDFCF9] p-2.5 text-left transition hover:border-[#292A27]"
+              >
+                <div
+                  className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 font-mono-tech text-[10px] font-bold text-[#292A27]/75"
+                  style={{ backgroundColor: tpl.previewTint }}
+                >
+                  {tpl.screens}P
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-semibold text-[#292A27]">{tpl.name}</div>
+                  <div className="mt-0.5 font-mono-tech text-[10px] text-[#8A8177]">
+                    {tpl.tag} · {tpl.ratio}
+                  </div>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    if (tab === 'widgets') {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">潮流小组件</span>
+            <span className="font-mono-tech text-[10px] text-[#8A8177]">EDITABLE</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1">
+            {(
+              [
+                ['music', '流体玻璃音乐播放器', '可改歌名、歌手与色调', '#DCEFF9'],
+                ['calendar', '奶油日历便签', '可改日期、月份与心情', '#FAF0E2'],
+                ['film-exif', '复古胶片参数条', '可改胶卷型号、光圈日期', '#2B2724'],
+                ['retro-window', '复古电脑弹窗', '可改窗口标题与文案', '#F3EDE1'],
+              ] as [WidgetKind, string, string, string][]
+            ).map(([kind, label, desc, swatch]) => (
+              <motion.button
+                key={kind}
+                whileHover={JELLY_HOVER}
+                whileTap={JELLY_TAP}
+                onClick={() => handleAddWidget(kind)}
+                className="flex w-full items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FDFCF9] p-2.5 text-left transition hover:border-[#292A27]"
+              >
+                <span
+                  className="h-9 w-9 shrink-0 rounded-lg border border-black/10"
+                  style={{ backgroundColor: swatch }}
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#292A27]">{label}</div>
+                  <div className="mt-0.5 text-[10px] text-[#8A8177]">{desc}</div>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    if (tab === 'layout') {
+      return (
+        <div className="space-y-4">
+          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">拼贴布局</span>
+            <span className="font-mono-tech text-[10px] text-[#8A8177]">
+              {screens}×{ratio}
+            </span>
+          </div>
+          <div>
+            <div className="mb-2 flex justify-between text-[11px] font-medium text-[#5A534B]">
+              <span>跨屏数量 (1~9 屏无缝连图)</span>
+              <span className="font-mono-tech text-[#292A27]">{screens} 屏</span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={9}
+              value={screens}
+              onChange={(e) => setScreens(Number(e.target.value))}
+              className="studio-slider w-full"
+            />
+          </div>
+          <div>
+            <div className="mb-2 text-[11px] font-medium text-[#5A534B]">画布比例</div>
+            <div className="grid grid-cols-5 gap-1.5 md:grid-cols-3">
+              {ASPECT_RATIOS.map((r) => (
+                <button
+                  key={r.key}
+                  onClick={() => setRatio(r.key)}
+                  className={`rounded-lg border py-1.5 text-center transition ${
+                    ratio === r.key
+                      ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                      : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#554E47]'
+                  }`}
+                >
+                  <div className="font-mono-tech text-[11px] font-semibold">{r.label}</div>
+                  <div className="text-[9px] opacity-75">{r.sublabel}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="mb-2 text-[11px] font-medium text-[#5A534B]">网格自动排布</div>
+            <div className="grid grid-cols-4 gap-1.5 md:grid-cols-2">
+              {[1, 2, 3, 4].map((cols) => (
+                <button
+                  key={cols}
+                  onClick={() => applyGridLayout(cols)}
+                  className="rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-xs text-[#3C3630] transition hover:border-[#292A27]"
+                >
+                  {cols} 列网格
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    if (tab === 'photo') {
+      return (
+        <div className="space-y-3">
+          <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
+            照片导入
+          </div>
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#BFB5A4] bg-[#FDFCF9] px-3 py-6 text-center transition hover:border-[#292A27]">
+            <ImagePlus className="h-5 w-5 text-[#292A27]" />
+            <span className="text-xs font-medium text-[#292A27]">选择本地照片导入（支持多选）</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={handlePhotoUpload}
+            />
+          </label>
+        </div>
+      )
+    }
+
+    if (tab === 'sticker') {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">贴纸簿</span>
+            <div className="flex gap-3">
+              {(
+                [
+                  ['decor', '装饰'],
+                  ['tape', '胶带'],
+                  ['stamp', '邮戳'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => setStickerCat(id)}
+                  className={`border-b-2 pb-0.5 text-[11px] font-medium whitespace-nowrap transition ${
+                    stickerCat === id
+                      ? 'border-[#C85A4B] text-[#292A27]'
+                      : 'border-transparent text-[#857C72]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="sticker-sheet-bg grid grid-cols-4 gap-2 rounded-xl border border-[#DDD6C8] p-2.5 md:grid-cols-2">
+            {OFFICIAL_STICKERS.filter((s) => s.category === stickerCat).map((st) => (
+              <motion.button
+                key={st.id}
+                whileHover={JELLY_HOVER}
+                whileTap={JELLY_TAP}
+                onClick={() => handleAddSticker(st.src, st.name)}
+                className="group flex flex-col items-center justify-center gap-1 p-1 text-center"
+              >
+                <img
+                  src={st.src}
+                  alt={st.name}
+                  className="h-12 w-12 object-contain drop-shadow-[0_3px_5px_rgba(30,27,24,0.14)] md:h-14 md:w-14"
+                />
+                <span className="w-full truncate text-[10px] text-[#6B635A]">{st.name}</span>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    if (tab === 'text') {
+      return (
+        <div className="space-y-3">
+          <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
+            编辑式文字
+          </div>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
+            <button
+              onClick={() => handleAddTextPreset('editorial')}
+              className="rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+            >
+              <div className="font-editorial text-xl leading-none">Editorial Title</div>
+              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">大号衬线标题</div>
+            </button>
+            <button
+              onClick={() => handleAddTextPreset('hand')}
+              className="rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+            >
+              <div className="font-hand text-lg">手写日常记录 ✦</div>
+              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">手帐白边手写体</div>
+            </button>
+            <button
+              onClick={() => handleAddTextPreset('stamp')}
+              className="rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+            >
+              <div className="font-mono-tech text-sm font-bold tracking-widest text-[#C85A4B]">
+                &apos;26 12 16
+              </div>
+              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">胶片日期戳</div>
+            </button>
+            <button
+              onClick={() => handleAddTextPreset('tag')}
+              className="rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+            >
+              <span className="inline-block border border-[#292A27] bg-[#F2EFE7] px-2 py-0.5 text-[11px] font-bold">
+                DAILY PLOG
+              </span>
+              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">纸片标签</div>
+            </button>
+          </div>
+        </div>
+      )
+    }
+
+    if (tab === 'background') {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">纸张与底纹</span>
+            <label className="cursor-pointer font-mono-tech text-[10px] text-[#C85A4B] hover:underline">
+              + 上传底图
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0]
+                  if (!f) return
+                  const url = await readFileAsDataURL(f)
+                  setCustomBackgroundUrl(url)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+          </div>
+          <div className="grid grid-cols-4 gap-2 md:grid-cols-3">
+            {OFFICIAL_BACKGROUNDS.map((bg) => {
+              const active = !customBackgroundUrl && backgroundId === bg.id
+              return (
+                <button
+                  key={bg.id}
+                  onClick={() => {
+                    setCustomBackgroundUrl(undefined)
+                    setBackgroundId(bg.id)
+                  }}
+                  className={`flex flex-col items-start gap-1 rounded-lg border p-1 transition ${
+                    active ? 'border-[#292A27] bg-[#FDFCF9]' : 'border-transparent'
+                  }`}
+                >
+                  <div
+                    className="relative h-9 w-full rounded-md border border-black/10"
+                    style={{ backgroundColor: bg.previewColor }}
+                  >
+                    {active && (
+                      <span className="absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#292A27] text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    )}
+                  </div>
+                  <span className="w-full truncate text-[10px] text-[#554E47]">{bg.name}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )
+    }
+
+    if (tab === 'doodle') {
+      return (
+        <div className="space-y-4">
+          <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
+            手绘涂鸦笔
+          </div>
+          <button
+            onClick={() => {
+              setDoodleActive((v) => !v)
+              setMobileSheet(null)
+            }}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-medium transition ${
+              doodleActive ? 'bg-[#C85A4B] text-white' : 'bg-[#292A27] text-[#FAF8F3]'
+            }`}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {doodleActive ? '结束画布涂鸦' : '开启画布自由涂鸦'}
+          </button>
+          <div className="flex flex-wrap gap-2">
+            {['#C85A4B', '#292A27', '#FDFCF9', '#5B82C4', '#E8CD83', '#5B8C6E', '#D8A18D'].map(
+              (c) => (
+                <button
+                  key={c}
+                  onClick={() => setDoodleColor(c)}
+                  className={`h-7 w-7 rounded-full border ${
+                    doodleColor === c ? 'scale-110 border-[#292A27] ring-1 ring-[#292A27]' : 'border-[#CFC7B8]'
+                  }`}
+                  style={{ backgroundColor: c }}
+                />
+              )
+            )}
+          </div>
+          <div>
+            <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+              <span>笔触粗细</span>
+              <span className="font-mono-tech">{doodleWidth}px</span>
+            </div>
+            <input
+              type="range"
+              min={4}
+              max={34}
+              value={doodleWidth}
+              onChange={(e) => setDoodleWidth(Number(e.target.value))}
+              className="studio-slider w-full"
+            />
+          </div>
+          <label className="flex items-center justify-between text-xs text-[#4A433C]">
+            <span>手帐虚线笔刷</span>
+            <input
+              type="checkbox"
+              checked={doodleDashed}
+              onChange={(e) => setDoodleDashed(e.target.checked)}
+              className="accent-[#292A27]"
+            />
+          </label>
+        </div>
+      )
+    }
+
+    // favorites
+    return (
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+          <span className="font-serif-sc text-sm font-bold">素材收藏</span>
+          <span className="font-mono-tech text-[10px] text-[#8A8177]">
+            {customStickers.length} 件
+          </span>
+        </div>
+        <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#BFB5A4] bg-[#FDFCF9] py-3 text-xs font-medium text-[#3C3630]">
+          <Upload className="h-3.5 w-3.5" />
+          上传透明 PNG 贴纸
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleUploadCustomSticker}
+          />
+        </label>
+        {customStickers.length > 0 && (
+          <div className="sticker-sheet-bg grid grid-cols-4 gap-2 rounded-xl border border-[#DDD6C8] p-2 md:grid-cols-2">
+            {customStickers.map((st) => (
+              <motion.button
+                key={st.id}
+                whileHover={JELLY_HOVER}
+                whileTap={JELLY_TAP}
+                onClick={() => handleAddSticker(st.src, st.name)}
+                className="flex aspect-square items-center justify-center p-1"
+              >
+                <img src={st.src} alt={st.name} className="max-h-full max-w-full object-contain" />
+              </motion.button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // Shared Layer Stack Panel
+  const renderLayersList = () => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
+        <span className="font-serif-sc text-sm font-bold">图层管理</span>
+        <span className="font-mono-tech text-[10px] text-[#8A8177]">{layers.length} 个图层</span>
+      </div>
+      {layers.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[#D6CEBF] bg-[#FDFCF9] py-6 text-center text-xs text-[#9A9186]">
+          画布暂无图层
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {[...layers].reverse().map((l) => (
+            <div
+              key={l.id}
+              onClick={() => {
+                setSelectedId(l.id)
+                setMobileSheet('inspector')
+              }}
+              className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-xs transition ${
+                l.id === selectedId
+                  ? 'border-[#292A27] bg-[#F2EFE7]'
+                  : 'border-[#E5DEC9] bg-[#FDFCF9]'
+              }`}
+            >
+              <span className="truncate font-medium text-[#292A27]">{l.name}</span>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    moveLayerOrder(l.id, 1)
+                  }}
+                  className="p-1 text-[#6C6B66]"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    moveLayerOrder(l.id, -1)
+                  }}
+                  className="p-1 text-[#6C6B66]"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    updateLayer(l.id, { visible: !l.visible })
+                  }}
+                  className="p-1 text-[#6C6B66]"
+                >
+                  {l.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    deleteLayer(l.id)
+                  }}
+                  className="p-1 text-[#C85A4B]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  // Shared Property Inspector Body (Desktop Right Column & Mobile Bottom Sheet)
+  const renderPropertyInspector = () => {
+    if (!selectedLayer) {
+      return (
+        <div className="space-y-5">
+          <div className="border-b border-[#DDD6C8] pb-2.5">
+            <div className="font-mono-tech text-[9px] tracking-widest text-[#8A8177] uppercase">
+              DOCUMENT · 画布概览
+            </div>
+            <div className="mt-1 font-serif-sc text-sm font-bold text-[#292A27]">{title}</div>
+            <div className="mt-0.5 font-mono-tech text-[11px] text-[#7D756B]">
+              {logicalWidth} × {logicalHeight} px · {screens} 屏 ({ratio})
+            </div>
+          </div>
+
+          {renderLayersList()}
+
+          <div>
+            <div className="mb-2 flex items-baseline justify-between">
+              <span className="text-[11px] font-semibold text-[#4E4740]">手边常用素材</span>
+              <span className="font-mono-tech text-[9px] text-[#8A8177]">CLICK TO DROP</span>
+            </div>
+            <div className="sticker-sheet-bg grid grid-cols-3 gap-1.5 rounded-xl border border-[#DDD6C8] p-2">
+              {OFFICIAL_STICKERS.slice(0, 6).map((st) => (
+                <motion.button
+                  key={st.id}
+                  whileHover={JELLY_HOVER}
+                  whileTap={JELLY_TAP}
+                  onClick={() => handleAddSticker(st.src, st.name)}
+                  className="flex aspect-square items-center justify-center p-1"
+                >
+                  <img src={st.src} alt={st.name} className="max-h-full max-w-full object-contain" />
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="space-y-4">
+        {/* Selected Layer Header */}
+        <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
+          <div className="min-w-0">
+            <div className="font-mono-tech text-[9px] tracking-widest text-[#8A8177] uppercase">
+              {selectedLayer.type} LAYER
+            </div>
+            <div className="truncate text-xs font-semibold text-[#292A27]">
+              {selectedLayer.name}
+            </div>
+          </div>
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={() => duplicateLayer(selectedLayer)}
+              title="复制"
+              className="p-1.5 text-[#6C6B66] hover:text-[#292A27]"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={() => updateLayer(selectedLayer.id, { locked: !selectedLayer.locked })}
+              title="锁定"
+              className="p-1.5 text-[#6C6B66] hover:text-[#292A27]"
+            >
+              {selectedLayer.locked ? (
+                <Lock className="h-3.5 w-3.5 text-[#C85A4B]" />
+              ) : (
+                <Unlock className="h-3.5 w-3.5" />
+              )}
+            </button>
+            <button
+              onClick={() => deleteLayer(selectedLayer.id)}
+              title="删除"
+              className="p-1.5 text-[#C85A4B]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Transform Sliders */}
+        {selectedLayer.type !== 'doodle' && (
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-2">
+              {[
+                { label: 'X', val: Math.round(selectedLayer.x), key: 'x' as const },
+                { label: 'Y', val: Math.round(selectedLayer.y), key: 'y' as const },
+                { label: 'W', val: Math.round(selectedLayer.width), key: 'width' as const },
+                { label: 'H', val: Math.round(selectedLayer.height), key: 'height' as const },
+              ].map((field) => (
+                <label
+                  key={field.key}
+                  className="flex items-center justify-between rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1"
+                >
+                  <span className="font-mono-tech text-[10px] text-[#92897E]">{field.label}</span>
+                  <input
+                    type="number"
+                    value={field.val}
+                    onChange={(e) =>
+                      updateLayer(selectedLayer.id, { [field.key]: Number(e.target.value) })
+                    }
+                    className="w-11 bg-transparent text-right font-mono-tech text-[11px] text-[#292A27] outline-none"
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1 lg:grid-cols-1">
+              <div>
+                <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                  <span>旋转角度</span>
+                  <span className="font-mono-tech">{selectedLayer.rotation}°</span>
+                </div>
+                <input
+                  type="range"
+                  min={-180}
+                  max={180}
+                  value={selectedLayer.rotation}
+                  onChange={(e) =>
+                    updateLayer(selectedLayer.id, { rotation: Number(e.target.value) })
+                  }
+                  className="studio-slider w-full"
+                />
+              </div>
+              <div>
+                <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                  <span>透明度</span>
+                  <span className="font-mono-tech">
+                    {Math.round(selectedLayer.opacity * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={100}
+                  value={Math.round(selectedLayer.opacity * 100)}
+                  onChange={(e) =>
+                    updateLayer(selectedLayer.id, { opacity: Number(e.target.value) / 100 })
+                  }
+                  className="studio-slider w-full"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Layer Order */}
+        <div className="flex items-center justify-between border-y border-[#DDD6C8] py-2">
+          <span className="text-[11px] font-medium text-[#5A534B]">图层顺序</span>
+          <div className="flex gap-1.5">
+            <button
+              onClick={() => moveLayerOrder(selectedLayer.id, 1)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1 text-[10px]"
+            >
+              <ArrowUp className="h-3 w-3" /> 上移
+            </button>
+            <button
+              onClick={() => moveLayerOrder(selectedLayer.id, -1)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1 text-[10px]"
+            >
+              <ArrowDown className="h-3 w-3" /> 下移
+            </button>
+          </div>
+        </div>
+
+        {/* PHOTO CONTROLS */}
+        {selectedLayer.type === 'photo' && (
+          <div className="space-y-3.5">
+            <div className="space-y-1.5 rounded-xl border border-[#E6DDD0] bg-[#FDFCF9] p-2.5">
+              <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F2EFE7] py-1.5 text-[11px] font-medium text-[#292A27]">
+                <RefreshCw className="h-3 w-3" />
+                替换此照片
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleReplaceSelectedPhoto}
+                />
+              </label>
+
+              <button
+                onClick={() => handleCutoutPhoto(selectedLayer, 'ai')}
+                disabled={Boolean(cutoutStatus)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#292A27] py-2 text-[11px] font-medium text-[#FAF8F3] disabled:opacity-50"
+              >
+                <Scissors className="h-3.5 w-3.5" />
+                {cutoutStatus ? cutoutStatus : 'AI 一键抠图变贴纸'}
+              </button>
+
+              <button
+                onClick={() => handleCutoutPhoto(selectedLayer, 'fast')}
+                disabled={Boolean(cutoutStatus)}
+                className="flex w-full items-center justify-center gap-1 text-[10px] text-[#7D756B]"
+              >
+                <Sparkles className="h-3 w-3" />
+                纯色/白底极速抠图（离线秒出）
+              </button>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">相框样式</div>
+              <div className="grid grid-cols-3 gap-1 lg:grid-cols-2">
+                {OFFICIAL_FRAMES.map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() =>
+                      updateLayer(selectedLayer.id, { frame: f.id as FrameStyleId })
+                    }
+                    className={`rounded-lg border py-1.5 text-[11px] ${
+                      selectedLayer.frame === f.id
+                        ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                    }`}
+                  >
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                <span>圆角半径</span>
+                <span className="font-mono-tech">{selectedLayer.borderRadius || 0}px</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={140}
+                value={selectedLayer.borderRadius || 0}
+                onChange={(e) =>
+                  updateLayer(selectedLayer.id, {
+                    borderRadius: Number(e.target.value),
+                    mask: 'rect',
+                  })
+                }
+                className="studio-slider w-full"
+              />
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">形状蒙版</div>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ['rect', '矩形'],
+                    ['rounded', '圆角'],
+                    ['circle', '圆形'],
+                    ['arch', '拱门'],
+                    ['heart', '爱心'],
+                    ['star', '五角星'],
+                  ] as [PhotoMaskId, string][]
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => updateLayer(selectedLayer.id, { mask: id })}
+                    className={`rounded-lg border py-1 text-[11px] ${
+                      selectedLayer.mask === id
+                        ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">贴纸描边</div>
+              <div className="grid grid-cols-4 gap-1">
+                {(
+                  [
+                    ['none', '无'],
+                    ['white', '纯白'],
+                    ['cream', '奶油'],
+                    ['dashed', '虚线'],
+                  ] as [StickerBorderMode, string][]
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() =>
+                      updateLayer(selectedLayer.id, {
+                        frame: id !== 'none' ? 'none' : selectedLayer.frame,
+                        borderMode: id,
+                      })
+                    }
+                    className={`rounded-lg border py-1 text-[10px] ${
+                      selectedLayer.borderMode === id
+                        ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">调色滤镜</div>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ['none', '原图'],
+                    ['cream', '奶油'],
+                    ['warm', '暖阳'],
+                    ['film', '胶片'],
+                    ['vintage', '复古'],
+                    ['bw', '黑白'],
+                  ] as [PhotoLayer['filter'], string][]
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => updateLayer(selectedLayer.id, { filter: id })}
+                    className={`rounded-lg border py-1 text-[11px] ${
+                      selectedLayer.filter === id
+                        ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {selectedLayer.frame === 'polaroid' && (
+              <input
+                value={selectedLayer.caption || ''}
+                onChange={(e) => updateLayer(selectedLayer.id, { caption: e.target.value })}
+                placeholder="拍立得底部题字..."
+                className="w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none"
+              />
+            )}
+
+            <label className="flex items-center justify-between text-xs text-[#4E4740]">
+              <span>纸张立体投影</span>
+              <input
+                type="checkbox"
+                checked={selectedLayer.shadow}
+                onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
+                className="accent-[#292A27]"
+              />
+            </label>
+          </div>
+        )}
+
+        {/* STICKER CONTROLS */}
+        {selectedLayer.type === 'sticker' && (
+          <div className="space-y-3">
+            <button
+              onClick={() => handleSaveCutoutToFavorites(selectedLayer)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-[11px] font-medium text-[#292A27]"
+            >
+              <Bookmark className="h-3.5 w-3.5 text-[#C85A4B]" />
+              存入「我的素材收藏」
+            </button>
+            <div className="grid grid-cols-3 gap-1">
+              {(
+                [
+                  ['none', '无描边'],
+                  ['white', '纯白边'],
+                  ['cream', '奶油边'],
+                ] as [StickerBorderMode, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => updateLayer(selectedLayer.id, { borderMode: id })}
+                  className={`rounded-lg border py-1.5 text-[11px] ${
+                    selectedLayer.borderMode === id
+                      ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                      : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center justify-between text-xs text-[#4E4740]">
+              <span>投影</span>
+              <input
+                type="checkbox"
+                checked={selectedLayer.shadow}
+                onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
+                className="accent-[#292A27]"
+              />
+            </label>
+          </div>
+        )}
+
+        {/* WIDGET CONTROLS */}
+        {selectedLayer.type === 'widget' && (
+          <div className="space-y-3">
+            <input
+              value={selectedLayer.title}
+              onChange={(e) => updateLayer(selectedLayer.id, { title: e.target.value })}
+              placeholder="主标题 / 数值"
+              className="w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none"
+            />
+            <input
+              value={selectedLayer.subtitle}
+              onChange={(e) => updateLayer(selectedLayer.id, { subtitle: e.target.value })}
+              placeholder="副标题 / 内容"
+              className="w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none"
+            />
+            <input
+              value={selectedLayer.meta}
+              onChange={(e) => updateLayer(selectedLayer.id, { meta: e.target.value })}
+              placeholder="角标 / 日期"
+              className="w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 font-mono-tech text-xs outline-none"
+            />
+            <div className="flex gap-1.5">
+              {['#A9C9D0', '#D8A18D', '#A9B0AF', '#E8CD83', '#E8DEC9', '#292A27'].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => updateLayer(selectedLayer.id, { accentColor: c })}
+                  className={`h-6 w-6 rounded-full border ${
+                    selectedLayer.accentColor === c
+                      ? 'border-[#292A27] ring-1 ring-[#292A27]'
+                      : 'border-[#CFC7B8]'
+                  }`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TEXT CONTROLS */}
+        {selectedLayer.type === 'text' && (
+          <div className="space-y-3">
+            <textarea
+              rows={3}
+              value={selectedLayer.text}
+              onChange={(e) => updateLayer(selectedLayer.id, { text: e.target.value })}
+              className="w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] p-2 text-xs outline-none"
+            />
+            <div className="grid grid-cols-4 gap-1 lg:grid-cols-2">
+              {(
+                [
+                  ['serif', '编辑衬线'],
+                  ['hand', '手写中文'],
+                  ['sans', '利落黑体'],
+                  ['caveat', '英文花体'],
+                ] as [TextLayer['fontFamily'], string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => updateLayer(selectedLayer.id, { fontFamily: id })}
+                  className={`rounded-lg border py-1.5 text-[11px] ${
+                    selectedLayer.fontFamily === id
+                      ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                      : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div>
+              <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                <span>字号</span>
+                <span className="font-mono-tech">{selectedLayer.fontSize}px</span>
+              </div>
+              <input
+                type="range"
+                min={24}
+                max={160}
+                value={selectedLayer.fontSize}
+                onChange={(e) =>
+                  updateLayer(selectedLayer.id, { fontSize: Number(e.target.value) })
+                }
+                className="studio-slider w-full"
+              />
+            </div>
+            <div className="flex gap-1.5">
+              {['#292A27', '#FDFCF9', '#C85A4B', '#5B82C4', '#4E7A5D', '#C98A3A'].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => updateLayer(selectedLayer.id, { color: c })}
+                  className={`h-6 w-6 rounded-full border ${
+                    selectedLayer.color === c ? 'border-[#292A27] ring-1 ring-[#292A27]' : 'border-[#CFC7B8]'
+                  }`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
-    <div className="sunlit-paper-desk relative flex h-[calc(100vh-52px)] w-full flex-col gap-3 overflow-hidden p-2.5 pb-14 md:flex-row md:p-3.5 md:pb-3.5">
-      {/* Subtle editorial toast */}
+    <div className="sunlit-paper-desk relative flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden md:flex-row md:gap-3 md:p-3.5">
+      {/* Toast */}
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -1073,7 +2053,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={SPRING_SNAPPY}
-            className="fixed left-1/2 top-15 z-50 -translate-x-1/2 border border-[#1E1B18] bg-[#1E1B18] px-3.5 py-1.5 font-mono-tech text-[11px] text-[#FDFCF9] shadow-md"
+            className="fixed left-1/2 top-15 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#292A27] px-4 py-1.5 font-mono-tech text-[11px] text-[#FAF8F3] shadow-md"
           >
             {toast}
           </motion.div>
@@ -1081,11 +2061,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       </AnimatePresence>
 
       {/* =========================================================
-          COLUMN 1: LEFT FLOATING STUDIO RAIL + ASSET DRAWER
+          DESKTOP COLUMN 1: LEFT FLOATING STUDIO RAIL + DRAWER
          ========================================================= */}
-      <div className="floating-studio-panel z-20 flex shrink-0 overflow-hidden">
-        {/* 52px Vertical Rail */}
-        <div className="flex w-full items-center justify-around border-[#EAE2D6] bg-transparent px-1 py-1 md:w-[54px] md:flex-col md:justify-start md:gap-1 md:border-r md:px-0 md:py-2.5">
+      <div className="floating-studio-panel z-20 hidden shrink-0 overflow-hidden md:flex">
+        <div className="flex w-[54px] flex-col items-center gap-1 border-r border-[#EAE2D6] py-2.5">
           {RAIL_ITEMS.map((item) => {
             const Icon = item.icon
             const active = railTab === item.id && drawerOpen
@@ -1101,15 +2080,15 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                     if (item.id !== 'doodle') setDoodleActive(false)
                   }
                 }}
-                className={`relative flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-[10px] font-medium transition-colors md:w-full md:py-2.5 ${
-                  active ? 'text-[#1E1B18]' : 'text-[#7C746A] hover:text-[#1E1B18]'
+                className={`relative flex w-full flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
+                  active ? 'text-[#292A27]' : 'text-[#7C746A] hover:text-[#292A27]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="left-rail-active"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-y-1.5 left-0 hidden w-[2.5px] bg-[#D1493B] md:block"
+                    className="absolute inset-y-1.5 left-0 w-[2.5px] bg-[#C85A4B]"
                   />
                 )}
                 <Icon className="h-4 w-4" />
@@ -1118,529 +2097,67 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             )
           })}
 
-          <div className="mt-auto hidden md:block">
+          <div className="mt-auto">
             <button
               onClick={() => setDrawerOpen((v) => !v)}
               title={drawerOpen ? '收起素材栏' : '展开素材栏'}
-              className="flex h-9 w-9 items-center justify-center text-[#8C8378] transition hover:text-[#1E1B18]"
+              className="flex h-9 w-9 items-center justify-center text-[#8C8378] hover:text-[#292A27]"
             >
-              {drawerOpen ? (
-                <PanelLeftClose className="h-4 w-4" />
-              ) : (
-                <PanelLeftOpen className="h-4 w-4" />
-              )}
+              {drawerOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* 248px Collapsible Asset Drawer */}
         <AnimatePresence initial={false}>
           {drawerOpen && (
             <motion.div
-              key="left-drawer"
+              key="desktop-left-drawer"
               variants={DRAWER_VARIANTS}
               initial="initial"
               animate="animate"
               exit="exit"
-              className="studio-scroll max-h-[220px] w-full overflow-y-auto bg-transparent p-3.5 md:max-h-none md:w-[244px]"
+              className="studio-scroll w-[244px] overflow-y-auto p-3.5"
             >
-              {/* DRAWER: ONE-CLICK TEMPLATES */}
-              {railTab === 'templates' && (
-                <div className="space-y-3">
-                  <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-                    <span className="font-serif-sc text-sm font-bold">一键同款模板</span>
-                    <span className="font-mono-tech text-[10px] text-[#8A8177]">
-                      {OFFICIAL_TEMPLATES.length} 套
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    {OFFICIAL_TEMPLATES.map((tpl) => (
-                      <motion.button
-                        key={tpl.id}
-                        whileHover={{ y: -1 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => handleApplyTemplate(tpl)}
-                        className="group flex w-full items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FDFCF9] p-2.5 text-left transition hover:border-[#24211E]"
-                      >
-                        <div
-                          className="flex h-12 w-10 shrink-0 items-center justify-center rounded-lg border border-black/10 font-mono-tech text-[10px] font-bold text-[#24211E]/70"
-                          style={{ backgroundColor: tpl.previewTint }}
-                        >
-                          {tpl.screens}P
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold text-[#24211E]">
-                            {tpl.name}
-                          </div>
-                          <div className="mt-0.5 font-mono-tech text-[10px] text-[#8A8177]">
-                            {tpl.tag} · {tpl.ratio}
-                          </div>
-                        </div>
-                      </motion.button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWER: TRENDY EDITABLE WIDGETS */}
-              {railTab === 'widgets' && (
-                <div className="space-y-3">
-                  <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-                    <span className="font-serif-sc text-sm font-bold">潮流小组件</span>
-                    <span className="font-mono-tech text-[10px] text-[#8A8177]">EDITABLE</span>
-                  </div>
-                  <div className="space-y-2">
-                    {(
-                      [
-                        ['music', '流体玻璃音乐播放器', '可改歌名、歌手与主色调', '#DCEFF9'],
-                        ['calendar', '奶油日历便签', '可改日期、月份与手写心情', '#FAF0E2'],
-                        ['film-exif', '复古胶片参数条', '可改胶卷型号、光圈与日期', '#2B2724'],
-                        ['retro-window', '复古电脑弹窗', '可改窗口标题与存档文案', '#F3EDE1'],
-                      ] as [WidgetKind, string, string, string][]
-                    ).map(([kind, label, desc, swatch]) => (
-                      <motion.button
-                        key={kind}
-                        whileHover={JELLY_HOVER}
-                        whileTap={JELLY_TAP}
-                        onClick={() => handleAddWidget(kind)}
-                        className="flex w-full items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FDFCF9] p-2.5 text-left transition hover:border-[#24211E]"
-                      >
-                        <span
-                          className="h-10 w-10 shrink-0 rounded-lg border border-black/10"
-                          style={{ backgroundColor: swatch }}
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold text-[#24211E]">{label}</div>
-                          <div className="mt-0.5 text-[10px] text-[#8A8177]">{desc}</div>
-                        </div>
-                      </motion.button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWER: LAYOUT */}
-              {railTab === 'layout' && (
-                <div className="space-y-5">
-                  <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-                    <span className="font-serif-sc text-sm font-bold">拼贴布局</span>
-                    <span className="font-mono-tech text-[10px] text-[#8A8177]">
-                      {screens}×{ratio}
-                    </span>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 flex justify-between text-[11px] font-medium text-[#5A534B]">
-                      <span>跨屏数量 (无缝连图)</span>
-                      <span className="font-mono-tech text-[#1E1B18]">{screens} 屏</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={1}
-                      max={9}
-                      value={screens}
-                      onChange={(e) => setScreens(Number(e.target.value))}
-                      className="studio-slider w-full"
-                    />
-                    <div className="mt-1.5 flex justify-between font-mono-tech text-[9px] text-[#9A9186]">
-                      <span>01</span>
-                      <span>03</span>
-                      <span>05</span>
-                      <span>07</span>
-                      <span>09</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 text-[11px] font-medium text-[#5A534B]">画布比例</div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {ASPECT_RATIOS.map((r) => (
-                        <button
-                          key={r.key}
-                          onClick={() => setRatio(r.key)}
-                          className={`border py-1.5 text-center transition ${
-                            ratio === r.key
-                              ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                              : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#554E47] hover:border-[#1E1B18]'
-                          }`}
-                        >
-                          <div className="font-mono-tech text-[11px] font-semibold">{r.label}</div>
-                          <div className="text-[9px] opacity-75">{r.sublabel}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 text-[11px] font-medium text-[#5A534B]">
-                      网格自动排布
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {[1, 2, 3, 4].map((cols) => (
-                        <button
-                          key={cols}
-                          onClick={() => applyGridLayout(cols)}
-                          className="border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-xs text-[#3C3630] transition hover:border-[#1E1B18] hover:bg-[#EFEAE0]"
-                        >
-                          {cols} 列网格
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWER: PHOTO */}
-              {railTab === 'photo' && (
-                <div className="space-y-4">
-                  <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
-                    照片导入
-                  </div>
-                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-[#BFB5A4] bg-[#FDFCF9] px-3 py-7 text-center transition hover:border-[#1E1B18] hover:bg-[#F3EFE6]">
-                    <ImagePlus className="h-5 w-5 text-[#1E1B18]" />
-                    <span className="text-xs font-medium text-[#1E1B18]">选择本地照片导入</span>
-                    <span className="font-mono-tech text-[10px] text-[#8B8278]">
-                      JPG / PNG / WEBP · 支持多选
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      className="hidden"
-                      onChange={handlePhotoUpload}
-                    />
-                  </label>
-                  <p className="text-[11px] leading-relaxed text-[#7D756B]">
-                    导入后可直接拖拽摆位。拖动靠近画布中线或多屏接缝时会自动触发钴蓝磁吸对齐。
-                  </p>
-                </div>
-              )}
-
-              {/* DRAWER: STICKER SHEET */}
-              {railTab === 'sticker' && (
-                <div className="space-y-3">
-                  <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-                    <span className="font-serif-sc text-sm font-bold">贴纸簿</span>
-                    <span className="font-mono-tech text-[10px] text-[#8A8177]">SHEET 01</span>
-                  </div>
-
-                  <div className="flex border-b border-[#DDD6C8]">
-                    {(
-                      [
-                        ['decor', '装饰'],
-                        ['tape', '和纸胶带'],
-                        ['stamp', '邮戳标签'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        onClick={() => setStickerCat(id)}
-                        className={`flex-1 border-b-2 pb-1.5 text-[11px] font-medium transition ${
-                          stickerCat === id
-                            ? 'border-[#D1493B] text-[#1E1B18]'
-                            : 'border-transparent text-[#857C72] hover:text-[#1E1B18]'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Translucent Sticker Sheet Look */}
-                  <div className="sticker-sheet-bg grid grid-cols-2 gap-2.5 border border-[#DDD6C8] p-2.5">
-                    {OFFICIAL_STICKERS.filter((s) => s.category === stickerCat).map((st) => (
-                      <motion.button
-                        key={st.id}
-                        whileHover={JELLY_HOVER}
-                        whileTap={JELLY_TAP}
-                        onClick={() => handleAddSticker(st.src, st.name)}
-                        className="group flex flex-col items-center justify-center gap-1 p-1.5 text-center"
-                      >
-                        <img
-                          src={st.src}
-                          alt={st.name}
-                          className="h-14 w-14 object-contain drop-shadow-[0_3px_5px_rgba(30,27,24,0.14)]"
-                        />
-                        <span className="w-full truncate text-[10px] text-[#6B635A] group-hover:text-[#1E1B18]">
-                          {st.name}
-                        </span>
-                      </motion.button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWER: TEXT */}
-              {railTab === 'text' && (
-                <div className="space-y-3">
-                  <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
-                    编辑式文字
-                  </div>
-                  <div className="space-y-2">
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => handleAddTextPreset('editorial')}
-                      className="w-full border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left transition hover:border-[#1E1B18]"
-                    >
-                      <div className="font-editorial text-2xl leading-none text-[#1E1B18]">
-                        Editorial Title
-                      </div>
-                      <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">
-                        大号杂志衬线标题
-                      </div>
-                    </motion.button>
-
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => handleAddTextPreset('hand')}
-                      className="w-full border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left transition hover:border-[#1E1B18]"
-                    >
-                      <div className="font-hand text-xl text-[#1E1B18]">手写日常碎碎念 ✦</div>
-                      <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">
-                        手帐白边手写体
-                      </div>
-                    </motion.button>
-
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => handleAddTextPreset('stamp')}
-                      className="w-full border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left transition hover:border-[#1E1B18]"
-                    >
-                      <div className="font-mono-tech text-base font-bold tracking-widest text-[#D1493B]">
-                        &apos;26 12 16
-                      </div>
-                      <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">
-                        朱砂红胶片日期戳
-                      </div>
-                    </motion.button>
-
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => handleAddTextPreset('tag')}
-                      className="w-full border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left transition hover:border-[#1E1B18]"
-                    >
-                      <span className="inline-block border border-[#1E1B18] bg-[#F7F4EE] px-2 py-0.5 text-xs font-bold">
-                        DAILY PLOG
-                      </span>
-                      <div className="mt-1.5 font-mono-tech text-[10px] text-[#8A8177]">
-                        象牙底色纸片标签
-                      </div>
-                    </motion.button>
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWER: BACKGROUND */}
-              {railTab === 'background' && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
-                    <span className="font-serif-sc text-sm font-bold">纸张与底纹</span>
-                    <label className="cursor-pointer font-mono-tech text-[10px] text-[#D1493B] hover:underline">
-                      + 上传底图
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const f = e.target.files?.[0]
-                          if (!f) return
-                          const url = await readFileAsDataURL(f)
-                          setCustomBackgroundUrl(url)
-                          e.target.value = ''
-                        }}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2">
-                    {OFFICIAL_BACKGROUNDS.map((bg) => {
-                      const active = !customBackgroundUrl && backgroundId === bg.id
-                      return (
-                        <button
-                          key={bg.id}
-                          onClick={() => {
-                            setCustomBackgroundUrl(undefined)
-                            setBackgroundId(bg.id)
-                          }}
-                          className={`group flex flex-col items-start gap-1 border p-1 transition ${
-                            active
-                              ? 'border-[#1E1B18] bg-[#FDFCF9]'
-                              : 'border-transparent hover:border-[#CFC7B8]'
-                          }`}
-                        >
-                          <div
-                            className="relative h-10 w-full border border-black/10"
-                            style={{ backgroundColor: bg.previewColor }}
-                          >
-                            {active && (
-                              <span className="absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center bg-[#1E1B18] text-white">
-                                <Check className="h-2.5 w-2.5" />
-                              </span>
-                            )}
-                          </div>
-                          <span className="w-full truncate text-[10px] text-[#554E47]">
-                            {bg.name}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* DRAWER: DOODLE / DECOR */}
-              {railTab === 'doodle' && (
-                <div className="space-y-4">
-                  <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
-                    手绘涂鸦笔
-                  </div>
-                  <button
-                    onClick={() => setDoodleActive((v) => !v)}
-                    className={`flex w-full items-center justify-center gap-2 border py-2 text-xs font-medium transition ${
-                      doodleActive
-                        ? 'border-[#D1493B] bg-[#D1493B] text-white'
-                        : 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9] hover:bg-[#3A3530]'
-                    }`}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    {doodleActive ? '正在画布绘制（点此结束）' : '开启画布自由涂鸦'}
-                  </button>
-
-                  <div>
-                    <div className="mb-2 text-[11px] font-medium text-[#5A534B]">墨水颜色</div>
-                    <div className="flex flex-wrap gap-2">
-                      {['#D1493B', '#1E1B18', '#FDFCF9', '#2B5CE6', '#E6B33D', '#5B8C6E', '#C27E92'].map(
-                        (c) => (
-                          <button
-                            key={c}
-                            onClick={() => setDoodleColor(c)}
-                            className={`h-6 w-6 border transition ${
-                              doodleColor === c
-                                ? 'scale-110 border-[#1E1B18] ring-1 ring-[#1E1B18]'
-                                : 'border-[#CFC7B8]'
-                            }`}
-                            style={{ backgroundColor: c }}
-                          />
-                        )
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 flex justify-between text-[11px] text-[#5A534B]">
-                      <span>笔触粗细</span>
-                      <span className="font-mono-tech">{doodleWidth}px</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={4}
-                      max={34}
-                      value={doodleWidth}
-                      onChange={(e) => setDoodleWidth(Number(e.target.value))}
-                      className="studio-slider w-full"
-                    />
-                  </div>
-
-                  <label className="flex items-center justify-between border-t border-[#DDD6C8] pt-3 text-xs text-[#4A433C]">
-                    <span>手帐虚线笔刷</span>
-                    <input
-                      type="checkbox"
-                      checked={doodleDashed}
-                      onChange={(e) => setDoodleDashed(e.target.checked)}
-                      className="accent-[#1E1B18]"
-                    />
-                  </label>
-                </div>
-              )}
-
-              {/* DRAWER: FAVORITES / MY STICKERS */}
-              {railTab === 'favorites' && (
-                <div className="space-y-3">
-                  <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-                    <span className="font-serif-sc text-sm font-bold">素材收藏</span>
-                    <span className="font-mono-tech text-[10px] text-[#8A8177]">
-                      {customStickers.length} 件
-                    </span>
-                  </div>
-                  <label className="flex cursor-pointer items-center justify-center gap-1.5 border border-dashed border-[#BFB5A4] bg-[#FDFCF9] py-3 text-xs font-medium text-[#3C3630] transition hover:border-[#1E1B18]">
-                    <Upload className="h-3.5 w-3.5" />
-                    上传透明 PNG 贴纸
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleUploadCustomSticker}
-                    />
-                  </label>
-
-                  {customStickers.length === 0 ? (
-                    <p className="py-6 text-center text-[11px] text-[#92897E]">
-                      上传的自制贴纸会自动保存在本地收藏夹，随时点选贴上画布
-                    </p>
-                  ) : (
-                    <div className="sticker-sheet-bg grid grid-cols-2 gap-2 border border-[#DDD6C8] p-2">
-                      {customStickers.map((st) => (
-                        <motion.button
-                          key={st.id}
-                          whileHover={JELLY_HOVER}
-                          whileTap={JELLY_TAP}
-                          onClick={() => handleAddSticker(st.src, st.name)}
-                          className="flex aspect-square items-center justify-center p-1.5"
-                        >
-                          <img
-                            src={st.src}
-                            alt={st.name}
-                            className="max-h-full max-w-full object-contain"
-                          />
-                        </motion.button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              {renderToolContent(railTab)}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
       {/* =========================================================
-          COLUMN 2: CENTER STUDIO DESK (MAIN CANVAS FOCAL POINT)
+          CENTER STUDIO DESK (MAIN CANVAS — FULL FOCUS ON MOBILE!)
          ========================================================= */}
-      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center overflow-hidden p-4 sm:p-8">
-        {/* Top-left subtle studio drafting coordinate readout */}
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center overflow-hidden px-3 pb-14 pt-3 sm:p-8">
         <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-3 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
           <span>
             CANVAS {logicalWidth}×{logicalHeight}
           </span>
           <span>·</span>
-          <span>{screens} SCREEN{screens > 1 ? 'S' : ''}</span>
-          {snapGuides.x !== undefined || snapGuides.y !== undefined ? (
-            <span className="text-[#2B5CE6]">SNAP LOCKED</span>
-          ) : null}
+          <span>
+            {screens} SCREEN{screens > 1 ? 'S' : ''}
+          </span>
         </div>
 
-        {/* Doodle active banner */}
         <AnimatePresence>
           {doodleActive && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="absolute top-4 z-20 flex items-center gap-2 border border-[#D1493B] bg-[#FDFCF9] px-3 py-1 text-xs font-medium text-[#D1493B] shadow-sm"
+              className="absolute top-3 z-20 flex items-center gap-2 rounded-full border border-[#C85A4B] bg-[#FAF8F3] px-3.5 py-1 text-xs font-medium text-[#C85A4B] shadow-sm"
             >
               <Pencil className="h-3 w-3" />
               涂鸦模式：直接在画布绘制
               <button
                 onClick={() => setDoodleActive(false)}
-                className="ml-1 bg-[#D1493B] px-2 py-0.5 text-[10px] text-white"
+                className="ml-1 rounded-full bg-[#C85A4B] px-2 py-0.5 text-[10px] text-white"
               >
-                结束
+                完成
               </button>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Tactile Paper Canvas Wrapper with Crop Marks & Jelly Pulse */}
         <motion.div
           animate={
             jellyPulse
@@ -1650,47 +2167,32 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           transition={SPRING_SNAPPY}
           className="relative flex max-h-full max-w-full items-center justify-center"
         >
-          {/* Drafting crop marks outside corners */}
-          <span className="pointer-events-none absolute -left-3 -top-3 font-mono-tech text-[11px] text-[#ACA295]">
-            +
-          </span>
-          <span className="pointer-events-none absolute -right-3 -top-3 font-mono-tech text-[11px] text-[#ACA295]">
-            +
-          </span>
-          <span className="pointer-events-none absolute -bottom-3 -left-3 font-mono-tech text-[11px] text-[#ACA295]">
-            +
-          </span>
-          <span className="pointer-events-none absolute -bottom-3 -right-3 font-mono-tech text-[11px] text-[#ACA295]">
-            +
-          </span>
-
           <canvas
             ref={canvasRef}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            className={`max-h-[70vh] max-w-full bg-[#FDFCF9] shadow-[0_1px_2px_rgba(30,27,24,0.08),0_24px_54px_rgba(30,27,24,0.16)] touch-none ${
+            className={`max-h-[66dvh] max-w-full bg-[#FDFCF9] shadow-[0_1px_2px_rgba(41,42,39,0.08),0_20px_48px_rgba(41,42,39,0.15)] touch-none md:max-h-[70vh] ${
               doodleActive ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'
             }`}
             style={{ aspectRatio: `${logicalWidth} / ${logicalHeight}` }}
           />
 
-          {/* Editorial Empty-Desk Welcome Overlay (with restrained staggered floating accents) */}
           {layers.length === 0 && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-5 text-center">
               <motion.img
                 src={OFFICIAL_STICKERS[0].src}
                 alt=""
                 animate={floatingAmbient(0, 4, 5.2)}
-                className="mb-3 w-24 opacity-85 drop-shadow-xs"
+                className="mb-2.5 w-20 opacity-85"
               />
-              <div className="font-editorial text-2xl tracking-tight text-[#2F2A26] italic sm:text-3xl">
+              <div className="font-editorial text-2xl tracking-tight text-[#292A27] italic">
                 Start your spread.
               </div>
-              <p className="mt-1.5 text-xs text-[#7D746A]">
-                导入照片，或从左侧贴纸簿挑一枚贴纸落到纸面上
+              <p className="mt-1 text-[11px] text-[#7D746A]">
+                导入照片，或从工具栏挑模板与贴纸开始拼贴
               </p>
-              <label className="pointer-events-auto mt-4 inline-flex cursor-pointer items-center gap-1.5 border border-[#1E1B18] bg-[#FDFCF9] px-4 py-1.5 text-xs font-medium text-[#1E1B18] shadow-xs transition hover:bg-[#1E1B18] hover:text-[#FDFCF9]">
+              <label className="pointer-events-auto mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#292A27] px-4 py-2 text-xs font-medium text-[#FAF8F3] shadow-sm">
                 <ImagePlus className="h-3.5 w-3.5" />
                 导入第一张照片
                 <input
@@ -1705,638 +2207,195 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           )}
         </motion.div>
 
-        {/* Bottom Minimal Floating Desk Bar */}
-        <div className="floating-studio-panel absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full! px-3 py-1.5 font-mono-tech text-[11px] text-[#554E47]">
+        {/* Mobile Selected Layer Quick-Action Bar (appears right above bottom bar when a layer is selected!) */}
+        <AnimatePresence>
+          {selectedLayer && !mobileSheet && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="floating-studio-panel absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full! px-2.5 py-1.5 md:hidden"
+            >
+              <button
+                onClick={() => setMobileSheet('inspector')}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#292A27] px-3 py-1 text-[11px] font-medium text-[#FAF8F3]"
+              >
+                <SlidersHorizontal className="h-3 w-3" />
+                编辑属性
+              </button>
+              {selectedLayer.type === 'photo' && (
+                <button
+                  onClick={() => handleCutoutPhoto(selectedLayer, 'ai')}
+                  disabled={Boolean(cutoutStatus)}
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+                >
+                  <Scissors className="h-3 w-3" />
+                  {cutoutStatus ? '抠图中...' : '抠图'}
+                </button>
+              )}
+              <button
+                onClick={() => duplicateLayer(selectedLayer)}
+                className="p-1.5 text-[#5A534B]"
+                title="复制"
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => deleteLayer(selectedLayer.id)}
+                className="p-1.5 text-[#C85A4B]"
+                title="删除"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Floating Zoom / Screen / Snap Bar (single-line nowrap, hidden on mobile when layer quickbar is active) */}
+        <div
+          className={`floating-studio-panel absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full! px-2.5 py-1 font-mono-tech text-[11px] text-[#554E47] ${
+            selectedLayer ? 'hidden md:flex' : 'flex'
+          }`}
+        >
           <button
             onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.1).toFixed(1)))}
-            title="缩小画布"
-            className="p-1 hover:text-[#1E1B18]"
+            className="shrink-0 p-1 hover:text-[#292A27]"
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <span className="w-10 text-center">{Math.round(zoom * 100)}%</span>
+          <span className="w-9 shrink-0 whitespace-nowrap text-center">{Math.round(zoom * 100)}%</span>
           <button
             onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(1)))}
-            title="放大画布"
-            className="p-1 hover:text-[#1E1B18]"
+            className="shrink-0 p-1 hover:text-[#292A27]"
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
 
-          <div className="mx-1 h-3.5 w-px bg-[#DFD7CA]" />
+          <div className="mx-0.5 h-3.5 w-px shrink-0 bg-[#DFD7CA]" />
 
           <button
             onClick={() => setScreens((s) => Math.max(1, s - 1))}
-            className="px-1 text-[#7D756B] hover:text-[#24211E]"
-            title="减少一屏"
+            className="shrink-0 px-1 text-[#7D756B] hover:text-[#292A27]"
           >
             ‹
           </button>
-          <span className="min-w-[34px] text-center text-[11px]">{screens}/9</span>
+          <span className="shrink-0 whitespace-nowrap text-[11px]">{screens}/9</span>
           <button
             onClick={() => setScreens((s) => Math.min(9, s + 1))}
-            className="px-1 text-[#7D756B] hover:text-[#24211E]"
-            title="增加一屏"
+            className="shrink-0 px-1 text-[#7D756B] hover:text-[#292A27]"
           >
             ›
           </button>
 
-          <div className="mx-1 h-3.5 w-px bg-[#DFD7CA]" />
+          <div className="mx-0.5 h-3.5 w-px shrink-0 bg-[#DFD7CA]" />
 
           <button
             onClick={() => setSnapEnabled((s) => !s)}
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] transition ${
-              snapEnabled ? 'bg-[#5B82C4]/12 text-[#3B62A4]' : 'text-[#8C8378]'
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] transition ${
+              snapEnabled ? 'bg-[#A9C9D0]/30 text-[#292A27]' : 'text-[#8C8378]'
             }`}
           >
-            <Magnet className="h-3 w-3" />
-            磁吸{snapEnabled ? '开' : '关'}
+            <Magnet className="h-3 w-3 shrink-0" />
+            <span>磁吸{snapEnabled ? '开' : '关'}</span>
           </button>
         </div>
       </main>
 
       {/* =========================================================
-          COLUMN 3: RIGHT FLOATING PROPERTY INSPECTOR (276px)
+          DESKTOP COLUMN 3: RIGHT FLOATING PROPERTY INSPECTOR
          ========================================================= */}
       <aside className="floating-studio-panel studio-scroll hidden w-[276px] shrink-0 overflow-y-auto p-4 lg:block">
-        {selectedLayer ? (
-          <div className="space-y-5">
-            {/* Selected Layer Header */}
-            <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2.5">
-              <div className="min-w-0">
-                <div className="font-mono-tech text-[9px] tracking-widest text-[#8A8177] uppercase">
-                  {selectedLayer.type} LAYER
-                </div>
-                <div className="truncate text-xs font-semibold text-[#1E1B18]">
-                  {selectedLayer.name}
-                </div>
-              </div>
-              <div className="flex items-center gap-0.5">
-                <button
-                  onClick={() => duplicateLayer(selectedLayer)}
-                  title="复制"
-                  className="p-1.5 text-[#6C655D] hover:bg-[#EAE4D8] hover:text-[#1E1B18]"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  onClick={() => updateLayer(selectedLayer.id, { locked: !selectedLayer.locked })}
-                  title="锁定"
-                  className="p-1.5 text-[#6C655D] hover:bg-[#EAE4D8] hover:text-[#1E1B18]"
-                >
-                  {selectedLayer.locked ? (
-                    <Lock className="h-3.5 w-3.5 text-[#D1493B]" />
-                  ) : (
-                    <Unlock className="h-3.5 w-3.5" />
-                  )}
-                </button>
-                <button
-                  onClick={() => deleteLayer(selectedLayer.id)}
-                  title="删除"
-                  className="p-1.5 text-[#6C655D] hover:bg-[#F5E0DE] hover:text-[#D1493B]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Precision Transform Coordinates */}
-            {selectedLayer.type !== 'doodle' && (
-              <div className="space-y-2.5">
-                <div className="font-mono-tech text-[10px] tracking-wider text-[#8A8177] uppercase">
-                  变换 · Transform
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {[
-                    { label: 'X', val: Math.round(selectedLayer.x), key: 'x' as const },
-                    { label: 'Y', val: Math.round(selectedLayer.y), key: 'y' as const },
-                    { label: 'W', val: Math.round(selectedLayer.width), key: 'width' as const },
-                    { label: 'H', val: Math.round(selectedLayer.height), key: 'height' as const },
-                  ].map((field) => (
-                    <label
-                      key={field.key}
-                      className="flex items-center justify-between border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1"
-                    >
-                      <span className="font-mono-tech text-[10px] text-[#92897E]">
-                        {field.label}
-                      </span>
-                      <input
-                        type="number"
-                        value={field.val}
-                        onChange={(e) =>
-                          updateLayer(selectedLayer.id, { [field.key]: Number(e.target.value) })
-                        }
-                        className="w-14 bg-transparent text-right font-mono-tech text-[11px] text-[#1E1B18] outline-none"
-                      />
-                    </label>
-                  ))}
-                </div>
-
-                {/* Rotation & Opacity */}
-                <div className="space-y-2 pt-1">
-                  <div>
-                    <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
-                      <span>旋转角度</span>
-                      <span className="font-mono-tech">{selectedLayer.rotation}°</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={-180}
-                      max={180}
-                      value={selectedLayer.rotation}
-                      onChange={(e) =>
-                        updateLayer(selectedLayer.id, { rotation: Number(e.target.value) })
-                      }
-                      className="studio-slider w-full"
-                    />
-                  </div>
-                  <div>
-                    <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
-                      <span>透明度</span>
-                      <span className="font-mono-tech">
-                        {Math.round(selectedLayer.opacity * 100)}%
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min={10}
-                      max={100}
-                      value={Math.round(selectedLayer.opacity * 100)}
-                      onChange={(e) =>
-                        updateLayer(selectedLayer.id, { opacity: Number(e.target.value) / 100 })
-                      }
-                      className="studio-slider w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Layer Order */}
-            <div className="flex items-center justify-between border-y border-[#DDD6C8] py-2.5">
-              <span className="text-[11px] font-medium text-[#5A534B]">图层顺序</span>
-              <div className="flex gap-1">
-                <button
-                  onClick={() => moveLayerOrder(selectedLayer.id, 1)}
-                  className="inline-flex items-center gap-1 border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1 text-[10px] hover:border-[#1E1B18]"
-                >
-                  <ArrowUp className="h-3 w-3" /> 上移
-                </button>
-                <button
-                  onClick={() => moveLayerOrder(selectedLayer.id, -1)}
-                  className="inline-flex items-center gap-1 border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1 text-[10px] hover:border-[#1E1B18]"
-                >
-                  <ArrowDown className="h-3 w-3" /> 下移
-                </button>
-              </div>
-            </div>
-
-            {/* PHOTO SPECIFIC INSPECTOR */}
-            {selectedLayer.type === 'photo' && (
-              <div className="space-y-4">
-                {/* Quick Replace Photo + Local AI Cutout */}
-                <div className="space-y-1.5 rounded-xl border border-[#E6DDD0] bg-[#FDFCF9] p-2.5">
-                  <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F7F4EE] py-1.5 text-[11px] font-medium text-[#24211E] transition hover:border-[#24211E]">
-                    <RefreshCw className="h-3 w-3" />
-                    替换此照片
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleReplaceSelectedPhoto}
-                    />
-                  </label>
-
-                  <button
-                    onClick={() => handleCutoutPhoto(selectedLayer, 'ai')}
-                    disabled={Boolean(cutoutStatus)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#24211E] py-2 text-[11px] font-medium text-[#FDFBF8] transition hover:bg-[#C85A4B] disabled:opacity-50"
-                  >
-                    <Scissors className="h-3.5 w-3.5" />
-                    {cutoutStatus ? cutoutStatus : 'AI 一键抠图变贴纸'}
-                  </button>
-
-                  <button
-                    onClick={() => handleCutoutPhoto(selectedLayer, 'fast')}
-                    disabled={Boolean(cutoutStatus)}
-                    className="flex w-full items-center justify-center gap-1 text-[10px] text-[#7D756B] hover:text-[#24211E]"
-                  >
-                    <Sparkles className="h-3 w-3" />
-                    纯色/白底极速抠图（离线秒出）
-                  </button>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">相框样式</div>
-                  <div className="grid grid-cols-2 gap-1">
-                    {OFFICIAL_FRAMES.map((f) => (
-                      <button
-                        key={f.id}
-                        onClick={() =>
-                          updateLayer(selectedLayer.id, { frame: f.id as FrameStyleId })
-                        }
-                        className={`border py-1.5 text-[11px] transition ${
-                          selectedLayer.frame === f.id
-                            ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                            : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740] hover:border-[#1E1B18]'
-                        }`}
-                      >
-                        {f.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
-                    <span>圆角半径</span>
-                    <span className="font-mono-tech">{selectedLayer.borderRadius || 0}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={140}
-                    value={selectedLayer.borderRadius || 0}
-                    onChange={(e) =>
-                      updateLayer(selectedLayer.id, {
-                        borderRadius: Number(e.target.value),
-                        mask: 'rect',
-                      })
-                    }
-                    className="studio-slider w-full"
-                  />
-                </div>
-
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">形状蒙版</div>
-                  <div className="grid grid-cols-3 gap-1">
-                    {(
-                      [
-                        ['rect', '矩形'],
-                        ['rounded', '圆角'],
-                        ['circle', '圆形'],
-                        ['arch', '拱门'],
-                        ['heart', '爱心'],
-                        ['star', '五角星'],
-                      ] as [PhotoMaskId, string][]
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        onClick={() => updateLayer(selectedLayer.id, { mask: id })}
-                        className={`border py-1 text-[11px] ${
-                          selectedLayer.mask === id
-                            ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                            : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">贴纸描边</div>
-                  <div className="grid grid-cols-4 gap-1">
-                    {(
-                      [
-                        ['none', '无'],
-                        ['white', '纯白'],
-                        ['cream', '奶油'],
-                        ['dashed', '虚线'],
-                      ] as [StickerBorderMode, string][]
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        onClick={() =>
-                          updateLayer(selectedLayer.id, {
-                            frame: id !== 'none' ? 'none' : selectedLayer.frame,
-                            borderMode: id,
-                          })
-                        }
-                        className={`border py-1 text-[10px] ${
-                          selectedLayer.borderMode === id
-                            ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                            : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">调色滤镜</div>
-                  <div className="grid grid-cols-3 gap-1">
-                    {(
-                      [
-                        ['none', '原图'],
-                        ['cream', '奶油'],
-                        ['warm', '暖阳'],
-                        ['film', '胶片'],
-                        ['vintage', '复古'],
-                        ['bw', '黑白'],
-                      ] as [PhotoLayer['filter'], string][]
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        onClick={() => updateLayer(selectedLayer.id, { filter: id })}
-                        className={`border py-1 text-[11px] ${
-                          selectedLayer.filter === id
-                            ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                            : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {selectedLayer.frame === 'polaroid' && (
-                  <div>
-                    <div className="mb-1 text-[11px] font-medium text-[#5A534B]">拍立得题字</div>
-                    <input
-                      value={selectedLayer.caption || ''}
-                      onChange={(e) =>
-                        updateLayer(selectedLayer.id, { caption: e.target.value })
-                      }
-                      placeholder="写一句简短备注..."
-                      className="w-full border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none focus:border-[#1E1B18]"
-                    />
-                  </div>
-                )}
-
-                <label className="flex items-center justify-between text-xs text-[#4E4740]">
-                  <span>纸张立体投影</span>
-                  <input
-                    type="checkbox"
-                    checked={selectedLayer.shadow}
-                    onChange={(e) =>
-                      updateLayer(selectedLayer.id, { shadow: e.target.checked })
-                    }
-                    className="accent-[#1E1B18]"
-                  />
-                </label>
-              </div>
-            )}
-
-            {/* STICKER SPECIFIC INSPECTOR */}
-            {selectedLayer.type === 'sticker' && (
-              <div className="space-y-3">
-                <button
-                  onClick={() => handleSaveCutoutToFavorites(selectedLayer)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] py-1.5 text-[11px] font-medium text-[#24211E] transition hover:border-[#24211E]"
-                >
-                  <Bookmark className="h-3.5 w-3.5 text-[#C85A4B]" />
-                  存入「我的素材收藏」
-                </button>
-                <div className="text-[11px] font-medium text-[#5A534B]">贴纸边缘描边</div>
-                <div className="grid grid-cols-3 gap-1">
-                  {(
-                    [
-                      ['none', '无描边'],
-                      ['white', '纯白边'],
-                      ['cream', '奶油边'],
-                    ] as [StickerBorderMode, string][]
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      onClick={() => updateLayer(selectedLayer.id, { borderMode: id })}
-                      className={`border py-1.5 text-[11px] ${
-                        selectedLayer.borderMode === id
-                          ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                          : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <label className="flex items-center justify-between text-xs text-[#4E4740]">
-                  <span>投影</span>
-                  <input
-                    type="checkbox"
-                    checked={selectedLayer.shadow}
-                    onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
-                    className="accent-[#1E1B18]"
-                  />
-                </label>
-              </div>
-            )}
-
-            {/* WIDGET SPECIFIC INSPECTOR */}
-            {selectedLayer.type === 'widget' && (
-              <div className="space-y-3">
-                <div>
-                  <div className="mb-1 text-[11px] font-medium text-[#5A534B]">主标题 / 数值</div>
-                  <input
-                    value={selectedLayer.title}
-                    onChange={(e) => updateLayer(selectedLayer.id, { title: e.target.value })}
-                    className="w-full border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none focus:border-[#24211E]"
-                  />
-                </div>
-                <div>
-                  <div className="mb-1 text-[11px] font-medium text-[#5A534B]">副标题 / 内容</div>
-                  <input
-                    value={selectedLayer.subtitle}
-                    onChange={(e) => updateLayer(selectedLayer.id, { subtitle: e.target.value })}
-                    className="w-full border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none focus:border-[#24211E]"
-                  />
-                </div>
-                <div>
-                  <div className="mb-1 text-[11px] font-medium text-[#5A534B]">角标 / 日期</div>
-                  <input
-                    value={selectedLayer.meta}
-                    onChange={(e) => updateLayer(selectedLayer.id, { meta: e.target.value })}
-                    className="w-full border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 font-mono-tech text-xs outline-none focus:border-[#24211E]"
-                  />
-                </div>
-                <div>
-                  <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">主题点缀色</div>
-                  <div className="flex gap-1.5">
-                    {['#6C9FD4', '#C85A4B', '#5B8C6E', '#E6B33D', '#E8DEC9', '#24211E'].map((c) => (
-                      <button
-                        key={c}
-                        onClick={() => updateLayer(selectedLayer.id, { accentColor: c })}
-                        className={`h-6 w-6 rounded-full border ${
-                          selectedLayer.accentColor === c
-                            ? 'border-[#24211E] ring-1 ring-[#24211E]'
-                            : 'border-[#CFC7B8]'
-                        }`}
-                        style={{ backgroundColor: c }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TEXT SPECIFIC INSPECTOR */}
-            {selectedLayer.type === 'text' && (
-              <div className="space-y-3">
-                <textarea
-                  rows={3}
-                  value={selectedLayer.text}
-                  onChange={(e) => updateLayer(selectedLayer.id, { text: e.target.value })}
-                  className="w-full border border-[#DDD6C8] bg-[#FDFCF9] p-2 text-xs outline-none focus:border-[#1E1B18]"
-                />
-                <div className="grid grid-cols-2 gap-1">
-                  {(
-                    [
-                      ['serif', '编辑衬线'],
-                      ['hand', '手写中文'],
-                      ['sans', '利落黑体'],
-                      ['caveat', '英文花体'],
-                    ] as [TextLayer['fontFamily'], string][]
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      onClick={() => updateLayer(selectedLayer.id, { fontFamily: id })}
-                      className={`border py-1.5 text-[11px] ${
-                        selectedLayer.fontFamily === id
-                          ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                          : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
-                    <span>字号</span>
-                    <span className="font-mono-tech">{selectedLayer.fontSize}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={24}
-                    max={160}
-                    value={selectedLayer.fontSize}
-                    onChange={(e) =>
-                      updateLayer(selectedLayer.id, { fontSize: Number(e.target.value) })
-                    }
-                    className="studio-slider w-full"
-                  />
-                </div>
-                <div className="flex gap-1.5">
-                  {['#1E1B18', '#FDFCF9', '#D1493B', '#2B5CE6', '#4E7A5D', '#C98A3A'].map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => updateLayer(selectedLayer.id, { color: c })}
-                      className={`h-6 w-6 border ${
-                        selectedLayer.color === c ? 'border-[#1E1B18] ring-1 ring-[#1E1B18]' : 'border-[#CFC7B8]'
-                      }`}
-                      style={{ backgroundColor: c }}
-                    />
-                  ))}
-                </div>
-                <div className="space-y-1.5 pt-1 text-xs text-[#4E4740]">
-                  <label className="flex items-center justify-between">
-                    <span>白色描边</span>
-                    <input
-                      type="checkbox"
-                      checked={selectedLayer.stroke}
-                      onChange={(e) => updateLayer(selectedLayer.id, { stroke: e.target.checked })}
-                      className="accent-[#1E1B18]"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between">
-                    <span>纸片底色</span>
-                    <input
-                      type="checkbox"
-                      checked={selectedLayer.bgColor !== 'transparent'}
-                      onChange={(e) =>
-                        updateLayer(selectedLayer.id, {
-                          bgColor: e.target.checked ? '#FDFCF9' : 'transparent',
-                        })
-                      }
-                      className="accent-[#1E1B18]"
-                    />
-                  </label>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          /* NO LAYER SELECTED: CANVAS SUMMARY + LAYER STACK + CURATED PICKS */
-          <div className="space-y-5">
-            <div className="border-b border-[#DDD6C8] pb-2.5">
-              <div className="font-mono-tech text-[9px] tracking-widest text-[#8A8177] uppercase">
-                DOCUMENT · 画布概览
-              </div>
-              <div className="mt-1 font-serif-sc text-sm font-bold text-[#1E1B18]">{title}</div>
-              <div className="mt-0.5 font-mono-tech text-[11px] text-[#7D756B]">
-                {logicalWidth} × {logicalHeight} px · {screens} 屏 ({ratio})
-              </div>
-            </div>
-
-            {/* Layer Stack */}
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4E4740]">
-                  <Layers className="h-3.5 w-3.5" />
-                  图层列表
-                </span>
-                <span className="font-mono-tech text-[10px] text-[#8A8177]">{layers.length}</span>
-              </div>
-              {layers.length === 0 ? (
-                <div className="border border-dashed border-[#D6CEBF] bg-[#FDFCF9] py-4 text-center text-[11px] text-[#9A9186]">
-                  画布暂无图层
-                </div>
-              ) : (
-                <div className="max-h-44 space-y-1 overflow-y-auto pr-0.5">
-                  {[...layers].reverse().map((l) => (
-                    <div
-                      key={l.id}
-                      onClick={() => setSelectedId(l.id)}
-                      className="flex cursor-pointer items-center justify-between border border-[#E5DEC9] bg-[#FDFCF9] px-2.5 py-1.5 text-[11px] transition hover:border-[#1E1B18]"
-                    >
-                      <span className="truncate text-[#2F2A26]">{l.name}</span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          updateLayer(l.id, { visible: !l.visible })
-                        }}
-                        className="text-[#8A8177] hover:text-[#1E1B18]"
-                      >
-                        {l.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Curated Quick Stickers */}
-            <div>
-              <div className="mb-2 flex items-baseline justify-between">
-                <span className="text-[11px] font-semibold text-[#4E4740]">手边常用素材</span>
-                <span className="font-mono-tech text-[9px] text-[#8A8177]">CLICK TO DROP</span>
-              </div>
-              <div className="sticker-sheet-bg grid grid-cols-3 gap-1.5 border border-[#DDD6C8] p-2">
-                {OFFICIAL_STICKERS.slice(0, 6).map((st) => (
-                  <motion.button
-                    key={st.id}
-                    whileHover={JELLY_HOVER}
-                    whileTap={JELLY_TAP}
-                    onClick={() => handleAddSticker(st.src, st.name)}
-                    title={st.name}
-                    className="flex aspect-square items-center justify-center p-1"
-                  >
-                    <img
-                      src={st.src}
-                      alt={st.name}
-                      className="max-h-full max-w-full object-contain drop-shadow-xs"
-                    />
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {renderPropertyInspector()}
       </aside>
+
+      {/* =========================================================
+          MOBILE: ProCCD-STYLE SLIDE-UP BOTTOM SHEET + THUMB TOOLBAR
+         ========================================================= */}
+      <AnimatePresence>
+        {mobileSheet && (
+          <motion.div
+            key="mobile-sheet"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={SPRING_SNAPPY}
+            className="fixed inset-x-0 bottom-[64px] z-30 flex max-h-[50dvh] flex-col rounded-t-[24px] border-t border-[#E5E0D5] bg-[#FAF8F3]/98 shadow-[0_-12px_36px_rgba(41,42,39,0.12)] backdrop-blur-md md:hidden"
+          >
+            <div className="flex items-center justify-between px-4 pb-1 pt-2.5">
+              <div className="h-1 w-9 rounded-full bg-[#D8D2C5]" />
+              <button
+                onClick={() => setMobileSheet(null)}
+                className="inline-flex items-center gap-1 rounded-full bg-[#EFEAE0] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+              >
+                <X className="h-3 w-3" />
+                收起
+              </button>
+            </div>
+            <div className="studio-scroll flex-1 overflow-y-auto px-4 pb-4 pt-1">
+              {mobileSheet === 'inspector'
+                ? renderPropertyInspector()
+                : mobileSheet === 'layers'
+                  ? renderLayersList()
+                  : renderToolContent(mobileSheet)}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile ProCCD-Style Bottom Thumb Dock */}
+      <div className="z-30 flex h-[64px] shrink-0 items-center gap-2 border-t border-[#E5E0D5] bg-[#FAF8F3]/96 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+        {/* Sticky Left Circular Add-Photo Button (like ProCCD!) */}
+        <label className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#292A27] text-[#FAF8F3] shadow-sm active:scale-95">
+          <ImagePlus className="h-4 w-4" />
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handlePhotoUpload}
+          />
+        </label>
+
+        {/* Horizontally Scrollable Single-Line Tool Strip */}
+        <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto py-1">
+          {RAIL_ITEMS.map((item) => {
+            const Icon = item.icon
+            const active = mobileSheet === item.id
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setMobileSheet((prev) => (prev === item.id ? null : item.id))
+                  if (item.id !== 'doodle') setDoodleActive(false)
+                }}
+                className={`flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[10px] font-medium transition ${
+                  active
+                    ? 'bg-[#292A27] text-[#FAF8F3]'
+                    : 'text-[#5A534B] active:bg-[#EFEAE0]'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            )
+          })}
+          {selectedLayer && (
+            <button
+              onClick={() =>
+                setMobileSheet((prev) => (prev === 'inspector' ? null : 'inspector'))
+              }
+              className={`flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[10px] font-medium transition ${
+                mobileSheet === 'inspector'
+                  ? 'bg-[#C85A4B] text-white'
+                  : 'bg-[#F2E6E2] text-[#9E4135]'
+              }`}
+            >
+              <SlidersHorizontal className="h-4 w-4 shrink-0" />
+              <span>属性</span>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

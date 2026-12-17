@@ -319,9 +319,9 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
         : 'font-serif-sc'
 
   return (
-    <div className="sunlit-paper-desk flex h-[calc(100vh-52px)] w-full flex-col gap-3 overflow-hidden p-2.5 pb-14 lg:flex-row lg:p-3.5 lg:pb-3.5">
-      {/* 3D Flip Desk */}
-      <main className="relative flex min-h-0 flex-1 flex-col items-center justify-center p-4">
+    <div className="sunlit-paper-desk flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3.5">
+      {/* Upper 3D Flip Stage (mobile ~48%, desktop full desk) */}
+      <main className="relative flex h-[48dvh] shrink-0 flex-col items-center justify-center p-3 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-4">
         <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
           <span>DOUBLE-SIDED CARD</span>
           <span>·</span>
@@ -330,7 +330,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
 
         <div
           onClick={() => setFlipped((f) => !f)}
-          className="perspective-1200 cursor-pointer select-none"
+          className="perspective-1200 scale-[0.72] cursor-pointer select-none sm:scale-90 lg:scale-100"
           title="点击卡片 3D 翻转"
         >
           <div
@@ -413,13 +413,13 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
           </div>
         </div>
 
-        <p className="mt-5 font-mono-tech text-[10px] tracking-wider text-[#8C8378] uppercase">
+        <p className="mt-1 font-mono-tech text-[10px] tracking-wider text-[#8C8378] uppercase lg:mt-5">
           CLICK CARD TO FLIP 3D
         </p>
       </main>
 
-      {/* Right Floating Inspector */}
-      <aside className="floating-studio-panel studio-scroll flex w-full shrink-0 flex-col gap-4 overflow-y-auto p-4 lg:w-[320px]">
+      {/* Lower Docked Sheet on Mobile / Right Floating Inspector on Desktop */}
+      <aside className="floating-studio-panel studio-scroll flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto rounded-b-none! p-4 pb-[calc(16px+env(safe-area-inset-bottom))] lg:w-[320px] lg:flex-none lg:rounded-[20px]! lg:pb-4">
         <div className="grid grid-cols-2 border border-[#DDD6C8] bg-[#FDFCF9]">
           <button
             onClick={() => setFlipped(false)}

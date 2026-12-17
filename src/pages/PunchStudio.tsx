@@ -399,9 +399,9 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
   }, [loadedImg, mode, ratio, blockSide, blockRatio, blockColor, shape, dotSize, dotCount, seed])
 
   return (
-    <div className="sunlit-paper-desk flex h-[calc(100vh-52px)] w-full flex-col gap-3 overflow-hidden p-2.5 pb-14 lg:flex-row lg:p-3.5 lg:pb-3.5">
-      {/* Center Studio Desk */}
-      <main className="relative flex min-h-0 flex-1 items-center justify-center p-4 sm:p-8">
+    <div className="sunlit-paper-desk flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3.5">
+      {/* Upper Preview Stage (dooo0t mobile style: ~46% top preview, full desk on desktop) */}
+      <main className="relative flex h-[46dvh] shrink-0 items-center justify-center p-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-8">
         <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
           <span>PUNCH PRESS STUDIO</span>
           <span>·</span>
@@ -423,7 +423,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
             </span>
             <canvas
               ref={canvasRef}
-              className="max-h-[70vh] max-w-full bg-[#FDFCF9] shadow-[0_1px_2px_rgba(30,27,24,0.08),0_22px_50px_rgba(30,27,24,0.16)]"
+              className="max-h-[40dvh] max-w-full bg-[#FDFCF9] shadow-[0_1px_2px_rgba(30,27,24,0.08),0_22px_50px_rgba(30,27,24,0.16)] lg:max-h-[70vh]"
             />
           </motion.div>
         ) : (
@@ -438,8 +438,8 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
         )}
       </main>
 
-      {/* Right Floating Parameter Panel */}
-      <aside className="floating-studio-panel studio-scroll flex w-full shrink-0 flex-col overflow-y-auto lg:w-[320px]">
+      {/* Lower Docked Sheet on Mobile (dooo0t style) / Right Floating Panel on Desktop */}
+      <aside className="floating-studio-panel studio-scroll flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-b-none! pb-[env(safe-area-inset-bottom)] lg:w-[320px] lg:flex-none lg:rounded-[20px]! lg:pb-0">
         <div className="grid grid-cols-3 border-b border-[#DDD6C8] bg-[#F7F4EE]">
           {(
             [
