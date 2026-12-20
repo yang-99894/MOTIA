@@ -365,11 +365,11 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
               </div>
 
               {/* 颜色组合 + 一键互换 */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="shrink-0 text-[11px] font-medium text-[#5A534B]">颜色组合</span>
+              <div>
+                <div className="mb-2 text-[11px] font-medium text-[#5A534B]">颜色组合</div>
                 <div className="flex items-center gap-2">
                   <label
-                    className="relative flex h-9 w-16 cursor-pointer items-center justify-center rounded-lg border border-black/12 shadow-2xs"
+                    className="relative flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border border-black/12 shadow-2xs"
                     style={{ backgroundColor: currentGrad.color1 }}
                   >
                     <Pipette className="h-3.5 w-3.5 text-white drop-shadow-xs" />
@@ -400,13 +400,13 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                       })
                     }
                     title="互换两个颜色"
-                    className="rounded-full p-1.5 text-[#5A534B] transition hover:bg-[#F2EFE7] hover:text-[#292A27]"
+                    className="shrink-0 rounded-full p-1.5 text-[#5A534B] transition hover:bg-[#F2EFE7] hover:text-[#292A27]"
                   >
                     <ArrowLeftRight className="h-4 w-4" />
                   </button>
 
                   <label
-                    className="relative flex h-9 w-16 cursor-pointer items-center justify-center rounded-lg border border-black/12 shadow-2xs"
+                    className="relative flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border border-black/12 shadow-2xs"
                     style={{ backgroundColor: currentGrad.color2 }}
                   >
                     <Pipette className="h-3.5 w-3.5 text-white drop-shadow-xs" />
