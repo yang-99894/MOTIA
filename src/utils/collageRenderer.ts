@@ -1,5 +1,7 @@
 import { drawBackgroundOnCanvas } from '../assets/assetRegistry'
+import { drawBackgroundConfig } from '../assets/backgroundLibrary'
 import type {
+  BackgroundConfig,
   CollageLayer,
   DoodleLayer,
   PhotoLayer,
@@ -608,6 +610,7 @@ export interface RenderCollageOptions {
   logicalHeight: number
   screens: number
   backgroundId: string
+  backgroundConfig?: BackgroundConfig
   customBgImg?: HTMLImageElement | null
   layers: CollageLayer[]
   imageCache: Map<string, HTMLImageElement>
@@ -622,15 +625,29 @@ export function renderCollageToCanvas(
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  const { logicalWidth, logicalHeight, screens, backgroundId, customBgImg, layers, imageCache } = opts
+  const {
+    logicalWidth,
+    logicalHeight,
+    screens,
+    backgroundId,
+    backgroundConfig,
+    customBgImg,
+    layers,
+    imageCache,
+  } = opts
   const scaleX = canvas.width / logicalWidth
   const scaleY = canvas.height / logicalHeight
 
   ctx.save()
   ctx.scale(scaleX, scaleY)
 
-  // 1. Background
-  drawBackgroundOnCanvas(ctx, backgroundId, logicalWidth, logicalHeight, customBgImg)
+  // 1. Background (rich BackgroundConfig first, fallback to legacy backgroundId)
+  const handled = backgroundConfig
+    ? drawBackgroundConfig(ctx, backgroundConfig, logicalWidth, logicalHeight, customBgImg)
+    : false
+  if (!handled) {
+    drawBackgroundOnCanvas(ctx, backgroundId, logicalWidth, logicalHeight, customBgImg)
+  }
 
   // 2. Layers
   for (const layer of layers) {

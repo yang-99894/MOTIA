@@ -103,6 +103,27 @@ export interface WidgetLayer extends CollageBaseLayer {
 
 export type CollageLayer = PhotoLayer | StickerLayer | TextLayer | DoodleLayer | WidgetLayer
 
+export type GradientDirection =
+  | 'to-bottom'
+  | 'to-bottom-right'
+  | 'to-bottom-left'
+  | 'to-right'
+  | 'conic'
+
+export interface BackgroundConfig {
+  mode: 'custom' | 'solid' | 'gradient' | 'material'
+  solidColor?: string
+  gradient?: {
+    color1: string
+    color2: string
+    direction: GradientDirection
+    transition: number // 0..100
+  }
+  materialId?: string
+  customImageUrl?: string
+  customBlur?: number // 0..30 px
+}
+
 export interface CollageProject {
   id: string
   title: string
@@ -110,6 +131,7 @@ export interface CollageProject {
   screens: number // 1..9
   ratio: AspectRatioKey
   backgroundId: string
+  backgroundConfig?: BackgroundConfig
   customBackgroundUrl?: string
   layers: CollageLayer[]
   thumbnail?: string

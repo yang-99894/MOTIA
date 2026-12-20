@@ -39,6 +39,7 @@ import {
 import {
   ASPECT_RATIOS,
   type AspectRatioKey,
+  type BackgroundConfig,
   type CollageLayer,
   type CollageProject,
   type DoodleLayer,
@@ -52,10 +53,10 @@ import {
   type WidgetLayer,
 } from '../types'
 import {
-  OFFICIAL_BACKGROUNDS,
   OFFICIAL_FRAMES,
   OFFICIAL_STICKERS,
 } from '../assets/assetRegistry'
+import { BackgroundPanel } from '../components/BackgroundPanel'
 import { OFFICIAL_TEMPLATES, type CollageTemplate } from '../assets/templates'
 import {
   listCustomStickers,
@@ -107,8 +108,11 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const [backgroundId, setBackgroundId] = useState<string>(
     initialProject?.backgroundId || 'cream-oat'
   )
+  const [backgroundConfig, setBackgroundConfig] = useState<BackgroundConfig | undefined>(
+    initialProject?.backgroundConfig
+  )
   const [customBackgroundUrl, setCustomBackgroundUrl] = useState<string | undefined>(
-    initialProject?.customBackgroundUrl
+    initialProject?.backgroundConfig?.customImageUrl || initialProject?.customBackgroundUrl
   )
   const [layers, setLayers] = useState<CollageLayer[]>(initialProject?.layers || [])
   const [history, setHistory] = useState<CollageLayer[][]>([])
@@ -237,6 +241,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       logicalHeight,
       screens,
       backgroundId,
+      backgroundConfig,
       customBgImg: customBgImgRef.current,
       layers: displayLayers,
       imageCache: imageCacheRef.current,
@@ -274,6 +279,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     logicalHeight,
     screens,
     backgroundId,
+    backgroundConfig,
     layers,
     selectedId,
     doodleActive,
@@ -299,6 +305,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           logicalHeight,
           screens,
           backgroundId,
+          backgroundConfig,
           customBgImg: customBgImgRef.current,
           layers,
           imageCache: imageCacheRef.current,
@@ -311,6 +318,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           screens,
           ratio,
           backgroundId,
+          backgroundConfig,
           customBackgroundUrl,
           layers,
           thumbnail: thumbCanvas.toDataURL('image/jpeg', 0.8),
@@ -323,7 +331,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     return () => {
       if (autoSaveTimerRef.current) window.clearTimeout(autoSaveTimerRef.current)
     }
-  }, [layers, title, screens, ratio, backgroundId, customBackgroundUrl])
+  }, [layers, title, screens, ratio, backgroundId, backgroundConfig, customBackgroundUrl])
 
   const commitLayers = (next: CollageLayer[]) => {
     setHistory((h) => [...h.slice(-24), layers])
@@ -369,6 +377,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         logicalHeight,
         screens,
         backgroundId,
+        backgroundConfig,
         customBgImg: customBgImgRef.current,
         layers,
         imageCache: imageCacheRef.current,
@@ -488,7 +497,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       </div>
     )
     return () => onRegisterHeaderActions(null)
-  }, [title, saveState, history.length, future.length, screens, exporting, layers, backgroundId, ratio])
+  }, [title, saveState, history.length, future.length, screens, exporting, layers, backgroundId, backgroundConfig, ratio])
 
   // Layer actions
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -725,6 +734,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     setScreens(tpl.screens)
     setRatio(tpl.ratio)
     setCustomBackgroundUrl(undefined)
+    setBackgroundConfig(undefined)
     setBackgroundId(tpl.backgroundId)
     const built = tpl.buildLayers()
     commitLayers(built)
@@ -1327,55 +1337,23 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
     if (tab === 'background') {
       return (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
-            <span className="font-serif-sc text-sm font-bold">纸张与底纹</span>
-            <label className="cursor-pointer font-mono-tech text-[10px] text-[#C85A4B] hover:underline">
-              + 上传底图
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0]
-                  if (!f) return
-                  const url = await readFileAsDataURL(f)
-                  setCustomBackgroundUrl(url)
-                  e.target.value = ''
-                }}
-              />
-            </label>
-          </div>
-          <div className="grid grid-cols-4 gap-2 md:grid-cols-3">
-            {OFFICIAL_BACKGROUNDS.map((bg) => {
-              const active = !customBackgroundUrl && backgroundId === bg.id
-              return (
-                <button
-                  key={bg.id}
-                  onClick={() => {
-                    setCustomBackgroundUrl(undefined)
-                    setBackgroundId(bg.id)
-                  }}
-                  className={`flex flex-col items-start gap-1 rounded-lg border p-1 transition ${
-                    active ? 'border-[#292A27] bg-[#FDFCF9]' : 'border-transparent'
-                  }`}
-                >
-                  <div
-                    className="relative h-9 w-full rounded-md border border-black/10"
-                    style={{ backgroundColor: bg.previewColor }}
-                  >
-                    {active && (
-                      <span className="absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#292A27] text-white">
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                    )}
-                  </div>
-                  <span className="w-full truncate text-[10px] text-[#554E47]">{bg.name}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <BackgroundPanel
+          value={
+            backgroundConfig || {
+              mode: customBackgroundUrl ? 'custom' : 'solid',
+              solidColor: '#F7F1E5',
+              customImageUrl: customBackgroundUrl,
+            }
+          }
+          onChange={(next) => {
+            setBackgroundConfig(next)
+            if (next.mode === 'custom' && next.customImageUrl) {
+              setCustomBackgroundUrl(next.customImageUrl)
+            } else if (!next.customImageUrl) {
+              setCustomBackgroundUrl(undefined)
+            }
+          }}
+        />
       )
     }
 
