@@ -57,8 +57,10 @@ import {
   OFFICIAL_STICKERS,
 } from '../assets/assetRegistry'
 import { BackgroundPanel } from '../components/BackgroundPanel'
+import { StickerPanel } from '../components/StickerPanel'
 import { OFFICIAL_TEMPLATES, type CollageTemplate } from '../assets/templates'
 import {
+  deleteCustomSticker,
   listCustomStickers,
   loadImage,
   readFileAsDataURL,
@@ -122,7 +124,6 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const [railTab, setRailTab] = useState<LeftRailTab>('sticker')
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true)
   const [mobileSheet, setMobileSheet] = useState<MobileSheetMode>(null)
-  const [stickerCat, setStickerCat] = useState<'decor' | 'tape' | 'stamp'>('decor')
   const [customStickers, setCustomStickers] = useState<CustomStickerAsset[]>([])
 
   // Desk & physics states
@@ -1243,51 +1244,15 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
     if (tab === 'sticker') {
       return (
-        <div className="space-y-3">
-          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-            <span className="font-serif-sc text-sm font-bold">贴纸簿</span>
-            <div className="flex gap-3">
-              {(
-                [
-                  ['decor', '装饰'],
-                  ['tape', '胶带'],
-                  ['stamp', '邮戳'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => setStickerCat(id)}
-                  className={`border-b-2 pb-0.5 text-[11px] font-medium whitespace-nowrap transition ${
-                    stickerCat === id
-                      ? 'border-[#C85A4B] text-[#292A27]'
-                      : 'border-transparent text-[#857C72]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="sticker-sheet-bg grid grid-cols-4 gap-2 rounded-xl border border-[#DDD6C8] p-2.5 md:grid-cols-2">
-            {OFFICIAL_STICKERS.filter((s) => s.category === stickerCat).map((st) => (
-              <motion.button
-                key={st.id}
-                whileHover={JELLY_HOVER}
-                whileTap={JELLY_TAP}
-                onClick={() => handleAddSticker(st.src, st.name)}
-                className="group flex flex-col items-center justify-center gap-1 p-1 text-center"
-              >
-                <img
-                  src={st.src}
-                  alt={st.name}
-                  className="h-12 w-12 object-contain drop-shadow-[0_3px_5px_rgba(30,27,24,0.14)] md:h-14 md:w-14"
-                />
-                <span className="w-full truncate text-[10px] text-[#6B635A]">{st.name}</span>
-              </motion.button>
-            ))}
-          </div>
-        </div>
+        <StickerPanel
+          customStickers={customStickers}
+          onSelectSticker={(src, name) => handleAddSticker(src, name)}
+          onUploadCustomSticker={handleUploadCustomSticker}
+          onDeleteCustomSticker={async (id) => {
+            await deleteCustomSticker(id)
+            setCustomStickers((prev) => prev.filter((x) => x.id !== id))
+          }}
+        />
       )
     }
 
