@@ -389,8 +389,8 @@ export const OFFICIAL_TEMPLATES: CollageTemplate[] = [
     previewTint: '#FAF6EE',
     buildLayers: () => [
       ...[
-        [315, 410, '/assets/hero/sea-polaroid.jpg'],
-        [765, 410, '/assets/hero/botanical-card.jpg'],
+        [315, 410, heroAsset('sea-polaroid.jpg')],
+        [765, 410, heroAsset('botanical-card.jpg')],
         [315, 860, makePlaceholderPhoto('照片 03', '#ECE5D8', '#A69582')],
         [765, 860, makePlaceholderPhoto('照片 04', '#E5ECE9', '#7EA396')],
       ].map(([x, y, src], i) => ({

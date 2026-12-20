@@ -29,7 +29,7 @@ export const StickerPanel: React.FC<StickerPanelProps> = ({
   onDeleteCustomSticker,
 }) => {
   const [topTab, setTopTab] = useState<TopStickerTab>('library')
-  const [activeCat, setActiveCat] = useState<StickerCategoryId>('cutout-letters')
+  const [activeCat, setActiveCat] = useState<StickerCategoryId>('minimal-life')
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecentStickerIds())
 
   const visibleStickers = useMemo<StickerItem[]>(() => {
@@ -165,13 +165,13 @@ export const StickerPanel: React.FC<StickerPanelProps> = ({
               whileHover={JELLY_HOVER}
               whileTap={JELLY_TAP}
               onClick={() => handlePickOfficial(st)}
-              className="flex aspect-square items-center justify-center rounded-xl border border-[#E5E0D5] bg-[#E8E3D9]/70 p-2 transition hover:border-[#292A27]/45 hover:bg-[#E2DCCE]"
+              className="flex aspect-square items-center justify-center rounded-xl border border-[#DFD8CA] bg-[#DFD9CE]/85 p-2 transition hover:border-[#292A27]/45 hover:bg-[#D7D0C3]"
             >
               <img
                 src={st.src}
                 alt={st.name}
                 loading="lazy"
-                className="max-h-full max-w-full object-contain drop-shadow-[0_3px_5px_rgba(41,42,39,0.16)]"
+                className="max-h-full max-w-full object-contain drop-shadow-[0_4px_7px_rgba(41,42,39,0.22)]"
               />
             </motion.button>
           ))}

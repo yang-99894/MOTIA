@@ -5,6 +5,8 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+.cache-cutouts/
+scripts/
 
 # Logs
 logs/
