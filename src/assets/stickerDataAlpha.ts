@@ -12,6 +12,14 @@ export type StickerCategoryId =
   | 'digital'
   | 'sweet'
   | 'ascii'
+  | 'flowers'
+  | 'y2k'
+  | 'romance'
+  | 'travel'
+  | 'caution'
+  | 'journal'
+  | 'tapes'
+  | 'food'
 
 export interface StickerItem {
   id: string
