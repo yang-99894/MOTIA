@@ -42,6 +42,7 @@ export interface StickerCategoryMeta {
 
 export const STICKER_CATEGORIES: StickerCategoryMeta[] = [
   { id: 'minimal-life', label: '极简生活', emoji: '🎧' },
+  { id: 'collage-items', label: '拼贴物品', emoji: '🌴' },
   { id: 'romance', label: '浪漫', emoji: '❤️' },
   { id: 'sweet', label: '甜美', emoji: '☕' },
   { id: 'mint', label: '薄荷绿', emoji: '⭐️' },

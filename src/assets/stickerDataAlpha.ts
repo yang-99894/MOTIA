@@ -1,5 +1,6 @@
 export type StickerCategoryId =
   | 'minimal-life'
+  | 'collage-items'
   | 'cutout-letters'
   | 'numbers'
   | 'autumn'

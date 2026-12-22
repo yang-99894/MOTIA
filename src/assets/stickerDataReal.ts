@@ -36,6 +36,20 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-ml-sunglasses', 'ml-sunglasses.webp', '极简黑框墨镜', 'minimal-life'),
 
   // =========================================================================
+  // 1b. 拼贴物品 (Torn photo scraps + CC0 museum pieces from Cleveland Museum of Art)
+  // =========================================================================
+  r('real-ci-scrap-palm', 'ci-scrap-palm.webp', '日落棕榈手撕照片', 'collage-items', true),
+  r('real-ci-scrap-camper', 'ci-scrap-camper.webp', '复古露营车手撕照片', 'collage-items', true),
+  r('real-ci-scrap-cottage', 'ci-scrap-cottage.webp', '海岛小屋手撕照片', 'collage-items', true),
+  r('real-ci-scrap-seagull', 'ci-scrap-seagull.webp', '海鸥蓝天斜撕纸片', 'collage-items', true),
+  r('real-ci-botanical-lily', 'va-botanical-rose.webp', '馆藏·古典植物图谱百合', 'collage-items', true),
+  r('real-ci-porcelain-vase', 'va-porcelain-vase.webp', '馆藏·欧洲古董瓷瓶', 'collage-items'),
+  r('real-ci-blue-box', 'va-butterfly.webp', '馆藏·青花瓷首饰盒', 'collage-items'),
+  r('real-ci-gold-painting-ref', 'au-gold-painting.webp', '巴洛克金框油画', 'collage-items'),
+  r('real-ci-letter-ref', 'au-wax-letter.webp', '麻绳火漆复古信封', 'collage-items'),
+  r('real-ci-stamp-ref', 'rm-stamp-50c.webp', '复古齿孔邮票', 'collage-items'),
+
+  // =========================================================================
   // 2. 浪漫 (Romance — Real Creased Paper Scraps, Stamps, Chenille & Cutouts)
   // =========================================================================
   r('real-rm-paper-rose', 'rm-paper-rose.webp', '玫瑰粉手撕褶皱纸', 'romance', true),
@@ -62,6 +76,7 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-sw-scrunchie-ref', 'ml-scrunchie.webp', '香槟粉真丝发圈', 'sweet'),
   r('real-sw-macaron-ref', 'fd-macaron.webp', '法式奶油马卡龙', 'sweet'),
   r('real-sw-earrings-ref', 'ml-pearl-earrings.webp', '巴洛克珍珠耳饰', 'sweet'),
+  r('real-sw-vintage-key', 'sw-vintage-key.webp', '古典银钥匙', 'sweet'),
 
   // =========================================================================
   // 4. 薄荷绿 (Mint — Real Ice Cream, Sparkle Donut & 3D Ceramic Stars)
@@ -70,6 +85,7 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-mt-puffy-star', 'mt-puffy-star.webp', '3D 奶油薄荷胖星星', 'mint', true),
   r('real-mt-donut', 'mt-donut.webp', '薄荷星闪甜甜圈', 'mint', true),
   r('real-mt-star-button', 'mt-star-button.webp', '立体四孔海盐星扣', 'mint', true),
+  r('real-mt-heart-button', 'mt-heart-button.webp', '薄荷陶瓷爱心扣', 'mint'),
 
   // =========================================================================
   // 5. 秋日 (Autumn — Real Maple Leaf, Pumpkin, Vintage Books, Candle & Pastry)
@@ -81,6 +97,13 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-au-candle', 'au-candle.webp', '白茶香薰玻璃蜡烛', 'autumn'),
   r('real-au-pinecone', 'au-pinecone.webp', '森林天然松果', 'autumn'),
   r('real-au-cinnamon-roll', 'au-cinnamon-roll.webp', '金黄酥皮面包', 'autumn'),
+  r('real-au-wood-slice', 'au-wood-slice.webp', '年轮原木切片', 'autumn', true),
+  r('real-au-chocolate-bar', 'au-chocolate-bar.webp', '浓醇黑巧克力块', 'autumn', true),
+  r('real-au-cinnamon-sticks', 'au-cinnamon-sticks.webp', '肉桂棒', 'autumn'),
+  r('real-au-gold-painting', 'au-gold-painting.webp', '巴洛克金框秋日油画', 'autumn', true),
+  r('real-au-wax-letter', 'au-wax-letter.webp', '麻绳火漆牛皮信封', 'autumn', true),
+  r('real-au-chestnut', 'au-acorn.webp', '秋日板栗', 'autumn'),
+  r('real-au-yellow-leaf', 'au-yellow-leaf.webp', '金秋黄叶', 'autumn'),
 
   // =========================================================================
   // 6. 鲜花 (Flowers — Real Botanical Stems, Blooms & Ceramic Vase)
@@ -90,6 +113,8 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-fl-sunflower', 'fl-sunflower.webp', '明黄百合鲜切花', 'flowers'),
   r('real-fl-eucalyptus', 'fl-eucalyptus.webp', '尤加利绿叶枝', 'flowers', true),
   r('real-fl-vase', 'fl-vase.webp', '窑变蓝陶瓷细颈瓶', 'flowers'),
+  r('real-fl-round-vase', 'fl-round-vase.webp', '奶油圆肚陶瓶', 'flowers', true),
+  r('real-fl-botanical-ref', 'va-botanical-rose.webp', '古典植物图谱百合', 'flowers'),
   r('real-fl-bouquet-ref', 'sw-pink-roses.webp', '古典油画感花束', 'flowers'),
   r('real-fl-red-rose-ref', 'rm-red-rose.webp', '深红玫瑰花束', 'flowers'),
 
@@ -110,6 +135,10 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-gm-crystal', 'gm-crystal.webp', '天然冰种粉晶原石', 'gems', true),
   r('real-gm-diamond', 'gm-diamond.webp', '皇家蓝刻面宝石', 'gems', true),
   r('real-gm-pearl-necklace', 'gm-pearl-necklace.webp', '多层古董珍珠项链', 'gems', true),
+  r('real-gm-pearl-cream', 'gm-pearl-cream.webp', '奶白珍珠', 'gems', true),
+  r('real-gm-pearl-champagne', 'gm-pearl-champagne.webp', '香槟金珍珠', 'gems'),
+  r('real-gm-pearl-lavender', 'gm-pearl-lavender.webp', '香芋紫珍珠', 'gems'),
+  r('real-gm-pearl-tahitian', 'gm-pearl-tahitian.webp', '大溪地黑珍珠', 'gems'),
   r('real-gm-heart-ref', 'ml-heart-locket.webp', '碎钻银心吊坠', 'gems'),
   r('real-gm-earrings-ref', 'ml-pearl-earrings.webp', '鎏金珍珠耳坠', 'gems'),
 
@@ -118,6 +147,11 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   // =========================================================================
   r('real-xm-ornament', 'xm-ornament.webp', '圣诞星闪红玻璃球', 'euro-xmas', true),
   r('real-xm-gingerbread', 'xm-gingerbread.webp', '节日巧克力姜饼碟', 'euro-xmas'),
+  r('real-xm-brass-star', 'xm-brass-star.webp', '复古麏金黄铜星', 'euro-xmas', true),
+  r('real-xm-candycane', 'xm-candycane.webp', '红白圣诞拐杖糖', 'euro-xmas', true),
+  r('real-xm-wreath', 'xm-wreath.webp', '冬青浆果圣诞花环', 'euro-xmas', true),
+  r('real-xm-snowglobe', 'xm-snowglobe.webp', '飘雪圣诞水晶球', 'euro-xmas', true),
+  r('real-xm-mittens', 'xm-mittens.webp', '北欧针织手套', 'cozy-xmas', true),
   r('real-xm-pinecone-ref', 'au-pinecone.webp', '冬日雪松果', 'euro-xmas'),
   r('real-xm-teddy', 'xm-teddy.webp', '绿丝带毛绒泰迪熊', 'cozy-xmas', true),
   r('real-xm-candle-ref', 'au-candle.webp', '冬夜温暖香薰蜡烛', 'cozy-xmas'),
@@ -126,6 +160,9 @@ export const REAL_PHOTO_STICKERS: StickerItem[] = [
   r('real-yk-gameboy', 'yk-flip-phone.webp', '千禧银色 GameBoy 掌机', 'y2k', true),
   r('real-yk-vinyl', 'yk-vinyl.webp', '黑胶唱片实拍', 'y2k', true),
   r('real-yk-cassette-ref', 'rm-cassette.webp', '复古磁带实拍', 'y2k'),
+  r('real-yk-cd-disc', 'yk-cd-disc.webp', '镐射 CD 光盘', 'y2k', true),
+  r('real-yk-bubble-3d', 'yk-bubble-3d.webp', '3D 奶白对话气泡', 'y2k', true),
+  r('real-yk-question-3d', 'yk-question-3d.webp', '3D 光泽蓝问号', 'y2k'),
   r('real-yk-headphones-ref', 'ml-headphones.webp', '千禧金属头戴耳机', 'y2k'),
 
   r('real-tr-suitcase-ref', 'ml-suitcase.webp', '复古旅行手提箱', 'travel', true),
