@@ -157,6 +157,12 @@ export const MATERIAL_PRESETS: MaterialPreset[] = [
   { id: 'mat-heart-pink', name: '粉底波点爱心' },
   { id: 'mat-dots-charcoal', name: '炭灰小圆点' },
   { id: 'mat-dots-red-white', name: '复古红白波点' },
+  { id: 'mat-dots-burgundy-cream', name: '酒红奶油波点' },
+  { id: 'mat-dots-cocoa-white', name: '摩卡棕白波点' },
+  { id: 'mat-corduroy-navy', name: '午夜蓝灯芯绒' },
+  { id: 'mat-stripe-sky-cream', name: '海盐蓝竖条纹' },
+  { id: 'mat-indigo-cyanotype', name: '苍山蓝染肌理' },
+  { id: 'mat-celadon-rice', name: '天青宣纸肌理' },
 ]
 
 // Seeded helper for deterministic grain/texture patterns
@@ -929,6 +935,101 @@ export function drawMaterialBackground(
           ctx.fill()
         }
       }
+      break
+    }
+
+    case 'mat-dots-burgundy-cream': {
+      ctx.fillStyle = '#4B0E14'
+      ctx.fillRect(0, 0, w, h)
+      addFineGrain(ctx, w, h, 0.045, true, false, 191)
+      const step = Math.max(58, unit * 1.05)
+      const r = step * 0.12
+      ctx.fillStyle = '#F2EAE0'
+      for (let row = 0, y = step * 0.35; y < h + step; row++, y += step * 0.78) {
+        for (let x = step * 0.35; x < w + step; x += step) {
+          const ox = row % 2 === 1 ? step * 0.5 : 0
+          ctx.beginPath()
+          ctx.arc(x + ox, y, r, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+      break
+    }
+
+    case 'mat-dots-cocoa-white': {
+      ctx.fillStyle = '#533522'
+      ctx.fillRect(0, 0, w, h)
+      addFineGrain(ctx, w, h, 0.05, true, false, 197)
+      const step = Math.max(54, unit * 0.96)
+      const r = step * 0.11
+      ctx.fillStyle = '#FAF6EE'
+      for (let row = 0, y = step * 0.35; y < h + step; row++, y += step * 0.76) {
+        for (let x = step * 0.35; x < w + step; x += step) {
+          const ox = row % 2 === 1 ? step * 0.5 : 0
+          ctx.beginPath()
+          ctx.arc(x + ox, y, r, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+      break
+    }
+
+    case 'mat-corduroy-navy': {
+      ctx.fillStyle = '#11223D'
+      ctx.fillRect(0, 0, w, h)
+      const rib = Math.max(10, Math.round(unit * 0.18))
+      for (let x = 0; x < w; x += rib) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)'
+        ctx.fillRect(x, 0, Math.max(2, rib * 0.35), h)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)'
+        ctx.fillRect(x + Math.round(rib * 0.65), 0, Math.max(2, rib * 0.25), h)
+      }
+      addFineGrain(ctx, w, h, 0.05, false, false, 211)
+      break
+    }
+
+    case 'mat-stripe-sky-cream': {
+      ctx.fillStyle = '#F7F5EE'
+      ctx.fillRect(0, 0, w, h)
+      const sw = Math.max(44, Math.round(unit * 0.85))
+      ctx.fillStyle = '#BDD4E4'
+      for (let x = 0; x < w; x += sw * 2) {
+        ctx.fillRect(x, 0, sw, h)
+      }
+      addFineGrain(ctx, w, h, 0.035, true, false, 223)
+      break
+    }
+
+    case 'mat-indigo-cyanotype': {
+      const g = ctx.createLinearGradient(0, 0, w, h)
+      g.addColorStop(0, '#163547')
+      g.addColorStop(0.52, '#1E4357')
+      g.addColorStop(1, '#122A38')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, w, h)
+      // Weathered horizontal fold creases like Screenshots 6 & 7!
+      const rand = seededRand(257)
+      for (let i = 0; i < 6; i++) {
+        const cy = h * (0.14 + i * 0.16 + (rand() - 0.5) * 0.04)
+        const cg = ctx.createLinearGradient(0, cy - 12, 0, cy + 12)
+        cg.addColorStop(0, 'rgba(220, 236, 242, 0)')
+        cg.addColorStop(0.5, 'rgba(218, 234, 240, 0.16)')
+        cg.addColorStop(1, 'rgba(10, 24, 34, 0.22)')
+        ctx.fillStyle = cg
+        ctx.fillRect(0, cy - 12, w, 24)
+      }
+      addFineGrain(ctx, w, h, 0.065, false, false, 263)
+      break
+    }
+
+    case 'mat-celadon-rice': {
+      const g = ctx.createRadialGradient(w * 0.68, h * 0.44, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85)
+      g.addColorStop(0, '#EDF5F1')
+      g.addColorStop(0.5, '#D2E5DE')
+      g.addColorStop(1, '#BED8CF')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, w, h)
+      addFineGrain(ctx, w, h, 0.075, false, true, 271)
       break
     }
 

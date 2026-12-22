@@ -37,6 +37,7 @@ import {
   Frame,
   FlipHorizontal2,
   FlipVertical2,
+  Plus,
   X,
 } from 'lucide-react'
 import {
@@ -62,7 +63,8 @@ import { type FrameAssetItem } from '../assets/frameLibrary'
 import { BackgroundPanel } from '../components/BackgroundPanel'
 import { FramePanel } from '../components/FramePanel'
 import { StickerPanel } from '../components/StickerPanel'
-import { OFFICIAL_TEMPLATES, type CollageTemplate } from '../assets/templates'
+import { TemplateGalleryPanel } from '../components/TemplateGalleryPanel'
+import { type CollageTemplate } from '../assets/templates'
 import {
   deleteCustomSticker,
   listCustomStickers,
@@ -127,7 +129,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [activeFrameSlotIdx, setActiveFrameSlotIdx] = useState<number | null>(null)
-  const [railTab, setRailTab] = useState<LeftRailTab>('frame')
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null)
+  const [showTemplateSwapBar, setShowTemplateSwapBar] = useState<boolean>(false)
+  const [railTab, setRailTab] = useState<LeftRailTab>('templates')
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true)
   const [mobileSheet, setMobileSheet] = useState<MobileSheetMode>(null)
   const [customStickers, setCustomStickers] = useState<CustomStickerAsset[]>([])
@@ -153,7 +157,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const frameSlotInputRef = useRef<HTMLInputElement | null>(null)
+  const batchReplaceInputRef = useRef<HTMLInputElement | null>(null)
+  const singlePhotoSlotInputRef = useRef<HTMLInputElement | null>(null)
   const pendingSlotTargetRef = useRef<{ layerId: string; slotIndex: number } | null>(null)
+  const pendingPhotoLayerIdRef = useRef<string | null>(null)
   const pointerDownInfoRef = useRef<{ x: number; y: number } | null>(null)
   const imageCacheRef = useRef<Map<string, HTMLImageElement>>(new Map())
   const customBgImgRef = useRef<HTMLImageElement | null>(null)
@@ -185,6 +192,15 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     [layers, selectedId]
   )
 
+  const replaceableSlotCount = useMemo(() => {
+    let count = 0
+    for (const l of layers) {
+      if (l.type === 'photo') count += 1
+      else if (l.type === 'frame') count += l.slots.length
+    }
+    return count
+  }, [layers])
+
   const showToast = (msg: string) => {
     setToast(msg)
     window.setTimeout(() => setToast(null), 2200)
@@ -212,7 +228,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     let active = true
     const urls = new Set<string>()
     for (const l of layers) {
-      if ((l.type === 'photo' || l.type === 'sticker') && !imageCacheRef.current.has(l.src)) {
+      if ((l.type === 'photo' || l.type === 'sticker') && l.src && !imageCacheRef.current.has(l.src)) {
         urls.add(l.src)
       } else if (l.type === 'frame') {
         if (!imageCacheRef.current.has(l.frameSrc)) urls.add(l.frameSrc)
@@ -935,18 +951,187 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     return null
   }
 
-  const handleApplyTemplate = (tpl: CollageTemplate) => {
+  const handleApplyTemplate = (tpl: CollageTemplate, emptySlots = false) => {
     setScreens(tpl.screens)
     setRatio(tpl.ratio)
     setCustomBackgroundUrl(undefined)
-    setBackgroundConfig(undefined)
+    setBackgroundConfig(tpl.backgroundConfig)
     setBackgroundId(tpl.backgroundId)
-    const built = tpl.buildLayers()
+    setActiveTemplateId(tpl.id)
+    setShowTemplateSwapBar(true)
+    const built = tpl.buildLayers(emptySlots)
     commitLayers(built)
-    setSelectedId(built[0]?.id || null)
+    setSelectedId(null)
+    setActiveFrameSlotIdx(null)
     setDoodleActive(false)
     setMobileSheet(null)
-    showToast(`已套用模板「${tpl.name}」`)
+    triggerJellyFeedback()
+    showToast(
+      emptySlots
+        ? `已套用「${tpl.code}」空白框 · 点击画布 + 即可填图`
+        : `已套用「${tpl.name}」· 双击照片或点上方可一键换图`
+    )
+  }
+
+  const triggerBatchReplacePhotos = () => {
+    if (batchReplaceInputRef.current) {
+      batchReplaceInputRef.current.value = ''
+      batchReplaceInputRef.current.click()
+    }
+  }
+
+  const handleBatchReplaceTemplatePhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
+
+    type PhotoSlotTarget =
+      | { kind: 'photo'; layerId: string; isEmpty: boolean; sortX: number; sortY: number }
+      | {
+          kind: 'frame-slot'
+          layerId: string
+          slotIndex: number
+          isEmpty: boolean
+          sortX: number
+          sortY: number
+        }
+
+    const targets: PhotoSlotTarget[] = []
+    for (const l of layers) {
+      if (l.type === 'photo') {
+        targets.push({
+          kind: 'photo',
+          layerId: l.id,
+          isEmpty: !l.src,
+          sortX: l.x,
+          sortY: l.y,
+        })
+      } else if (l.type === 'frame') {
+        l.slots.forEach((s, idx) => {
+          const sx = l.x - l.width / 2 + (s.x + s.w / 2) * l.width
+          const sy = l.y - l.height / 2 + (s.y + s.h / 2) * l.height
+          targets.push({
+            kind: 'frame-slot',
+            layerId: l.id,
+            slotIndex: idx,
+            isEmpty: !s.photoSrc,
+            sortX: sx,
+            sortY: sy,
+          })
+        })
+      }
+    }
+
+    if (targets.length === 0) {
+      e.target.value = ''
+      return
+    }
+
+    // Sort visually top-to-bottom (with screen column grouping for multi-screen spreads), prioritizing empty slots first
+    const screenW = logicalWidth / Math.max(1, screens)
+    const visualCompare = (a: PhotoSlotTarget, b: PhotoSlotTarget) => {
+      if (a.isEmpty !== b.isEmpty) return a.isEmpty ? -1 : 1
+      const screenA = Math.floor(a.sortX / screenW)
+      const screenB = Math.floor(b.sortX / screenW)
+      if (screenA !== screenB) return screenA - screenB
+      if (Math.abs(a.sortY - b.sortY) > 120) return a.sortY - b.sortY
+      return a.sortX - b.sortX
+    }
+    targets.sort(visualCompare)
+
+    const loadedUrls: string[] = []
+    for (const file of files.slice(0, targets.length)) {
+      const src = await readFileAsDataURL(file)
+      const img = await loadImage(src)
+      imageCacheRef.current.set(src, img)
+      loadedUrls.push(src)
+    }
+
+    const photoUpdates = new Map<string, string>()
+    const frameUpdates = new Map<string, Map<number, string>>()
+    for (let i = 0; i < loadedUrls.length && i < targets.length; i++) {
+      const t = targets[i]
+      if (t.kind === 'photo') {
+        photoUpdates.set(t.layerId, loadedUrls[i])
+      } else {
+        const map = frameUpdates.get(t.layerId) || new Map<number, string>()
+        map.set(t.slotIndex, loadedUrls[i])
+        frameUpdates.set(t.layerId, map)
+      }
+    }
+
+    const nextLayers = layers.map((l) => {
+      if (l.type === 'photo' && photoUpdates.has(l.id)) {
+        return { ...l, src: photoUpdates.get(l.id)! }
+      }
+      if (l.type === 'frame' && frameUpdates.has(l.id)) {
+        const slotMap = frameUpdates.get(l.id)!
+        return {
+          ...l,
+          slots: l.slots.map((s, idx) =>
+            slotMap.has(idx)
+              ? { ...s, photoSrc: slotMap.get(idx), offsetX: 0, offsetY: 0, scale: 1 }
+              : s
+          ),
+        }
+      }
+      return l
+    })
+
+    commitLayers(nextLayers)
+    setSelectedId(null)
+    triggerJellyFeedback()
+    showToast(`已一键替换 ${loadedUrls.length} 张照片 ✓`)
+    e.target.value = ''
+  }
+
+  const handleClearTemplatePhotosToPlus = () => {
+    if (replaceableSlotCount === 0) return
+    const nextLayers = layers.map((l) => {
+      if (l.type === 'photo') {
+        return { ...l, src: '' }
+      }
+      if (l.type === 'frame') {
+        return {
+          ...l,
+          slots: l.slots.map((s) => ({
+            ...s,
+            photoSrc: undefined,
+            offsetX: 0,
+            offsetY: 0,
+            scale: 1,
+          })),
+        }
+      }
+      return l
+    })
+    commitLayers(nextLayers)
+    setSelectedId(null)
+    triggerJellyFeedback()
+    showToast('已转为「+」待填图框，点击画布任意 + 即可选图')
+  }
+
+  const triggerSinglePhotoLayerUpload = (layerId: string) => {
+    pendingPhotoLayerIdRef.current = layerId
+    if (singlePhotoSlotInputRef.current) {
+      singlePhotoSlotInputRef.current.value = ''
+      singlePhotoSlotInputRef.current.click()
+    }
+  }
+
+  const handleSinglePhotoLayerFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    const targetId = pendingPhotoLayerIdRef.current
+    if (!file || !targetId) return
+    const src = await readFileAsDataURL(file)
+    const img = await loadImage(src)
+    imageCacheRef.current.set(src, img)
+    commitLayers(
+      layers.map((l) => (l.id === targetId && l.type === 'photo' ? { ...l, src } : l))
+    )
+    setSelectedId(targetId)
+    triggerJellyFeedback()
+    showToast('照片已填入 ✓')
+    e.target.value = ''
   }
 
   const handleReplaceSelectedPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1078,6 +1263,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               triggerFrameSlotUpload(l.id, slotIdx)
             }
           }
+        } else if (l.type === 'photo' && !l.src) {
+          setSelectedId(l.id)
+          triggerSinglePhotoLayerUpload(l.id)
         }
         return
       }
@@ -1089,14 +1277,28 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     const pt = getLogicalPoint(e)
     for (let i = layers.length - 1; i >= 0; i--) {
       const l = layers[i]
-      if (!l.visible || l.type !== 'frame') continue
-      const slotIdx = hitTestFrameSlot(l, pt)
-      if (slotIdx !== null) {
+      if (!l.visible || l.type === 'doodle') continue
+      const rad = (-l.rotation * Math.PI) / 180
+      const dx = pt.x - l.x
+      const dy = pt.y - l.y
+      const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
+      const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
+      if (Math.abs(lx) > l.width / 2 + 12 || Math.abs(ly) > l.height / 2 + 12) continue
+
+      if (l.type === 'frame') {
+        const slotIdx = hitTestFrameSlot(l, pt)
+        if (slotIdx !== null) {
+          setSelectedId(l.id)
+          setActiveFrameSlotIdx(slotIdx)
+          triggerFrameSlotUpload(l.id, slotIdx)
+          return
+        }
+      } else if (l.type === 'photo') {
         setSelectedId(l.id)
-        setActiveFrameSlotIdx(slotIdx)
-        triggerFrameSlotUpload(l.id, slotIdx)
+        triggerSinglePhotoLayerUpload(l.id)
         return
       }
+      return
     }
   }
 
@@ -1343,37 +1545,13 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const renderToolContent = (tab: LeftRailTab) => {
     if (tab === 'templates') {
       return (
-        <div className="space-y-3">
-          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
-            <span className="font-serif-sc text-sm font-bold">一键同款模板</span>
-            <span className="font-mono-tech text-[10px] text-[#8A8177]">
-              {OFFICIAL_TEMPLATES.length} 套
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1">
-            {OFFICIAL_TEMPLATES.map((tpl) => (
-              <motion.button
-                key={tpl.id}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleApplyTemplate(tpl)}
-                className="flex w-full items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FDFCF9] p-2.5 text-left transition hover:border-[#292A27]"
-              >
-                <div
-                  className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 font-mono-tech text-[10px] font-bold text-[#292A27]/75"
-                  style={{ backgroundColor: tpl.previewTint }}
-                >
-                  {tpl.screens}P
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-semibold text-[#292A27]">{tpl.name}</div>
-                  <div className="mt-0.5 font-mono-tech text-[10px] text-[#8A8177]">
-                    {tpl.tag} · {tpl.ratio}
-                  </div>
-                </div>
-              </motion.button>
-            ))}
-          </div>
-        </div>
+        <TemplateGalleryPanel
+          activeTemplateId={activeTemplateId}
+          replaceableSlotCount={replaceableSlotCount}
+          onApplyTemplate={handleApplyTemplate}
+          onTriggerBatchReplace={triggerBatchReplacePhotos}
+          onClearToPlusSlots={handleClearTemplatePhotosToPlus}
+        />
       )
     }
 
@@ -2473,7 +2651,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
   return (
     <div className="sunlit-paper-desk relative flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden md:flex-row md:gap-3 md:p-3.5">
-      {/* Hidden file input triggered when tapping "+" inside any FrameLayer slot on the canvas! */}
+      {/* Hidden file inputs for Frame slots, single Photo slots, and 1-Click Batch Template Photo Swap */}
       <input
         ref={frameSlotInputRef}
         type="file"
@@ -2481,6 +2659,21 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         multiple
         className="hidden"
         onChange={handleFrameSlotFilesChange}
+      />
+      <input
+        ref={batchReplaceInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={handleBatchReplaceTemplatePhotos}
+      />
+      <input
+        ref={singlePhotoSlotInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleSinglePhotoLayerFileChange}
       />
 
       {/* Toast */}
@@ -2554,7 +2747,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="studio-scroll w-[244px] overflow-y-auto p-3.5"
+              className={`studio-scroll overflow-y-auto p-3.5 ${
+                railTab === 'templates' ? 'w-[304px]' : 'w-[248px]'
+              }`}
             >
               {renderToolContent(railTab)}
             </motion.div>
@@ -2575,6 +2770,44 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             {screens} SCREEN{screens > 1 ? 'S' : ''}
           </span>
         </div>
+
+        <AnimatePresence>
+          {!doodleActive && showTemplateSwapBar && replaceableSlotCount > 0 && (
+            <motion.div
+              key="template-quick-swap-bar"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={SPRING_SNAPPY}
+              className="floating-studio-panel absolute top-2.5 z-20 flex items-center gap-1.5 rounded-full! px-2.5 py-1 shadow-sm"
+            >
+              <button
+                type="button"
+                onClick={triggerBatchReplacePhotos}
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#292A27] px-3 py-1 text-[11px] font-medium text-[#FAF8F3] transition hover:bg-[#3E403B]"
+              >
+                <ImagePlus className="h-3 w-3 shrink-0" />
+                <span>批量换成我的照片 ({replaceableSlotCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleClearTemplatePhotosToPlus}
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#3C3630] transition hover:border-[#292A27]"
+              >
+                <Plus className="h-3 w-3 shrink-0" />
+                <span>变 + 空框</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTemplateSwapBar(false)}
+                aria-label="关闭换图浮条"
+                className="p-1 text-[#8A8177] hover:text-[#292A27]"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
           {doodleActive && (
@@ -2799,7 +3032,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.6 }}
             transition={SPRING_SNAPPY}
-            className="fixed inset-x-2.5 bottom-[92px] z-30 flex max-h-[48dvh] flex-col rounded-[24px] border border-[#E5E0D5] bg-[#FAF8F3]/98 shadow-[0_12px_40px_rgba(41,42,39,0.16)] backdrop-blur-md md:hidden"
+            className={`fixed inset-x-2.5 bottom-[92px] z-30 flex flex-col rounded-[24px] border border-[#E5E0D5] bg-[#FAF8F3]/98 shadow-[0_12px_40px_rgba(41,42,39,0.16)] backdrop-blur-md md:hidden ${
+              mobileSheet === 'templates' ? 'max-h-[62dvh]' : 'max-h-[48dvh]'
+            }`}
           >
             <div className="flex items-center justify-between px-4 pb-1 pt-2.5">
               <div className="h-1 w-9 rounded-full bg-[#D8D2C5]" />

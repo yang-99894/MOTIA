@@ -111,7 +111,8 @@ function drawCoverImage(
 function drawPhotoLayer(
   ctx: CanvasRenderingContext2D,
   layer: PhotoLayer,
-  img: HTMLImageElement | undefined
+  img: HTMLImageElement | undefined,
+  showGuides = false
 ) {
   const w = layer.width
   const h = layer.height
@@ -278,9 +279,26 @@ function drawPhotoLayer(
     ctx.filter = FILTER_MAP[layer.filter] || 'none'
     drawCoverImage(ctx, img, imgX, imgY, imgW, imgH)
     ctx.filter = 'none'
-  } else {
-    ctx.fillStyle = '#E8DFD2'
+  } else if (showGuides) {
+    ctx.fillStyle = '#D2D3D8'
     ctx.fillRect(imgX, imgY, imgW, imgH)
+    const btnR = Math.max(20, Math.min(44, Math.min(imgW, imgH) * 0.15))
+    const cx = imgX + imgW / 2
+    const cy = imgY + imgH / 2
+    ctx.fillStyle = 'rgba(64, 65, 70, 0.92)'
+    ctx.beginPath()
+    ctx.arc(cx, cy, btnR, 0, Math.PI * 2)
+    ctx.fill()
+    const arm = btnR * 0.42
+    ctx.strokeStyle = '#FFFFFF'
+    ctx.lineWidth = Math.max(2.5, btnR * 0.09)
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(cx - arm, cy)
+    ctx.lineTo(cx + arm, cy)
+    ctx.moveTo(cx, cy - arm)
+    ctx.lineTo(cx, cy + arm)
+    ctx.stroke()
   }
   ctx.restore()
 
@@ -827,7 +845,12 @@ export function renderCollageToCanvas(
   for (const layer of layers) {
     if (!layer.visible) continue
     if (layer.type === 'photo') {
-      drawPhotoLayer(ctx, layer, imageCache.get(layer.src))
+      drawPhotoLayer(
+        ctx,
+        layer,
+        layer.src ? imageCache.get(layer.src) : undefined,
+        Boolean(opts.showGuides)
+      )
     } else if (layer.type === 'sticker') {
       drawStickerLayer(ctx, layer, imageCache.get(layer.src))
     } else if (layer.type === 'text') {

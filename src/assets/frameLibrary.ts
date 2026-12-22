@@ -37,6 +37,40 @@ export const FRAME_CATEGORIES: FrameCategoryMeta[] = [
 
 export const ALL_FRAME_ASSETS: FrameAssetItem[] = [
   {
+    id: "frm-lace-rect",
+    name: "复古白蕾丝镂空相框",
+    category: "polaroid",
+    src: frameUrl("frm-lace-rect.webp"),
+    width: 720,
+    height: 540,
+    featured: true,
+    slots: [{"id":"s1","x":0.075,"y":0.1,"w":0.85,"h":0.8}],
+  },
+  {
+    id: "frm-brass-clip-3slot",
+    name: "黄铜燕尾夹三连画报框",
+    category: "polaroid",
+    src: frameUrl("frm-brass-clip-3slot.webp"),
+    width: 440,
+    height: 1040,
+    featured: true,
+    slots: [
+      {"id":"s1","x":0.1273,"y":0.1327,"w":0.7455,"h":0.2519},
+      {"id":"s2","x":0.1273,"y":0.4,"w":0.7455,"h":0.2519},
+      {"id":"s3","x":0.1273,"y":0.6673,"w":0.7455,"h":0.2519},
+    ],
+  },
+  {
+    id: "frm-lined-stamp",
+    name: "横线信纸齿孔邮票框",
+    category: "y2k",
+    src: frameUrl("frm-lined-stamp.webp"),
+    width: 580,
+    height: 540,
+    featured: false,
+    slots: [{"id":"s1","x":0.0897,"y":0.0963,"w":0.8207,"h":0.8074}],
+  },
+  {
     id: "cam-pink-ccd",
     name: "樱花粉复古 CCD",
     category: "camera",
