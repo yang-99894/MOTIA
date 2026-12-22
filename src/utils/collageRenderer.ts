@@ -4,6 +4,8 @@ import type {
   BackgroundConfig,
   CollageLayer,
   DoodleLayer,
+  FrameLayer,
+  FrameSlot,
   PhotoLayer,
   PhotoMaskId,
   StickerLayer,
@@ -605,6 +607,177 @@ function drawWidgetLayer(ctx: CanvasRenderingContext2D, layer: WidgetLayer) {
   ctx.restore()
 }
 
+function traceFrameSlotPath(
+  ctx: CanvasRenderingContext2D,
+  slot: FrameSlot,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  ctx.beginPath()
+  if (slot.shape === 'ellipse') {
+    ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2)
+  } else if (slot.shape === 'heart') {
+    const cx = x + w / 2
+    const topY = y + h * 0.28
+    ctx.moveTo(cx, y + h * 0.96)
+    ctx.bezierCurveTo(x + w * 0.05, y + h * 0.68, x, y + h * 0.36, x + w * 0.14, y + h * 0.16)
+    ctx.bezierCurveTo(x + w * 0.28, y - h * 0.02, x + w * 0.48, y + h * 0.06, cx, topY)
+    ctx.bezierCurveTo(x + w * 0.52, y + h * 0.06, x + w * 0.72, y - h * 0.02, x + w * 0.86, y + h * 0.16)
+    ctx.bezierCurveTo(x + w, y + h * 0.36, x + w * 0.95, y + h * 0.68, cx, y + h * 0.96)
+    ctx.closePath()
+  } else {
+    const r = slot.radius ? slot.radius * Math.min(w, h) : 0
+    if (r > 0) {
+      ctx.roundRect(x, y, w, h, Math.min(r, Math.min(w, h) / 2))
+    } else {
+      ctx.rect(x, y, w, h)
+    }
+  }
+}
+
+function drawSlotCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  zoom = 1,
+  offsetX = 0,
+  offsetY = 0
+) {
+  const iw = img.naturalWidth || img.width
+  const ih = img.naturalHeight || img.height
+  if (!iw || !ih) return
+  const baseScale = Math.max(w / iw, h / ih) * Math.max(1, zoom)
+  const dw = iw * baseScale
+  const dh = ih * baseScale
+  const dx = x + (w - dw) / 2 + offsetX * w * 0.45
+  const dy = y + (h - dh) / 2 + offsetY * h * 0.45
+  ctx.drawImage(img, dx, dy, dw, dh)
+}
+
+function drawFrameLayer(
+  ctx: CanvasRenderingContext2D,
+  layer: FrameLayer,
+  imageCache: Map<string, HTMLImageElement>,
+  showGuides: boolean,
+  activeSlotIndex?: number | null
+) {
+  const frameImg = imageCache.get(layer.frameSrc)
+  const w = layer.width
+  const h = layer.height
+  const hw = w / 2
+  const hh = h / 2
+
+  ctx.save()
+  ctx.translate(layer.x, layer.y)
+  ctx.rotate((layer.rotation * Math.PI) / 180)
+  ctx.globalAlpha = layer.opacity
+
+  const bleed = 2
+  const emptyCenters: { cx: number; cy: number; minDim: number }[] = []
+
+  // 1. Draw each photo slot underneath the frame artwork
+  layer.slots.forEach((slot, idx) => {
+    const effX = layer.flipX ? 1 - slot.x - slot.w : slot.x
+    const effY = layer.flipY ? 1 - slot.y - slot.h : slot.y
+    const effRot =
+      (slot.rotation || 0) * (layer.flipX ? -1 : 1) * (layer.flipY ? -1 : 1)
+
+    const sw = slot.w * w
+    const sh = slot.h * h
+    const scx = -hw + effX * w + sw / 2
+    const scy = -hh + effY * h + sh / 2
+
+    const photoImg = slot.photoSrc ? imageCache.get(slot.photoSrc) : undefined
+
+    ctx.save()
+    ctx.translate(scx, scy)
+    if (effRot) ctx.rotate((effRot * Math.PI) / 180)
+
+    traceFrameSlotPath(
+      ctx,
+      slot,
+      -sw / 2 - bleed,
+      -sh / 2 - bleed,
+      sw + bleed * 2,
+      sh + bleed * 2
+    )
+    ctx.clip()
+
+    if (photoImg) {
+      ctx.filter = FILTER_MAP[slot.filter || 'none'] || 'none'
+      drawSlotCoverImage(
+        ctx,
+        photoImg,
+        -sw / 2 - bleed,
+        -sh / 2 - bleed,
+        sw + bleed * 2,
+        sh + bleed * 2,
+        slot.scale || 1,
+        slot.offsetX || 0,
+        slot.offsetY || 0
+      )
+      ctx.filter = 'none'
+    } else if (showGuides) {
+      // ProCCD-style neutral slot placeholder (only shown in interactive editor, never on export!)
+      ctx.fillStyle = 'rgba(210, 211, 217, 0.94)'
+      ctx.fillRect(-sw / 2 - bleed, -sh / 2 - bleed, sw + bleed * 2, sh + bleed * 2)
+      emptyCenters.push({ cx: scx, cy: scy, minDim: Math.min(sw, sh) })
+    }
+
+    if (showGuides && activeSlotIndex === idx && photoImg) {
+      ctx.strokeStyle = 'rgba(200, 90, 75, 0.9)'
+      ctx.lineWidth = 5
+      ctx.strokeRect(-sw / 2 + 2, -sh / 2 + 2, sw - 4, sh - 4)
+    }
+
+    ctx.restore()
+  })
+
+  // 2. Composite high-resolution photographic/textured frame artwork on top
+  if (frameImg) {
+    ctx.save()
+    if (layer.shadow) {
+      ctx.shadowColor = 'rgba(32, 29, 26, 0.20)'
+      ctx.shadowBlur = 18
+      ctx.shadowOffsetY = 6
+    }
+    ctx.scale(layer.flipX ? -1 : 1, layer.flipY ? -1 : 1)
+    ctx.drawImage(frameImg, -hw, -hh, w, h)
+    ctx.restore()
+  }
+
+  // 3. Draw crisp circular "+" add-photo buttons in the center of empty slots (preview only!)
+  if (showGuides && emptyCenters.length > 0) {
+    for (const { cx, cy, minDim } of emptyCenters) {
+      const btnR = Math.max(20, Math.min(44, minDim * 0.16))
+      ctx.save()
+      ctx.fillStyle = 'rgba(64, 65, 70, 0.92)'
+      ctx.beginPath()
+      ctx.arc(cx, cy, btnR, 0, Math.PI * 2)
+      ctx.fill()
+
+      const arm = btnR * 0.42
+      ctx.strokeStyle = '#FFFFFF'
+      ctx.lineWidth = Math.max(2.5, btnR * 0.09)
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(cx - arm, cy)
+      ctx.lineTo(cx + arm, cy)
+      ctx.moveTo(cx, cy - arm)
+      ctx.lineTo(cx, cy + arm)
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+
+  ctx.restore()
+}
+
 export interface RenderCollageOptions {
   logicalWidth: number
   logicalHeight: number
@@ -615,6 +788,7 @@ export interface RenderCollageOptions {
   layers: CollageLayer[]
   imageCache: Map<string, HTMLImageElement>
   selectedLayerId?: string | null
+  activeFrameSlotIndex?: number | null
   showGuides?: boolean
 }
 
@@ -662,6 +836,14 @@ export function renderCollageToCanvas(
       drawDoodleLayer(ctx, layer)
     } else if (layer.type === 'widget') {
       drawWidgetLayer(ctx, layer)
+    } else if (layer.type === 'frame') {
+      drawFrameLayer(
+        ctx,
+        layer,
+        imageCache,
+        Boolean(opts.showGuides),
+        layer.id === opts.selectedLayerId ? opts.activeFrameSlotIndex : null
+      )
     }
   }
 
@@ -695,14 +877,22 @@ export function renderCollageToCanvas(
       ctx.strokeRect(-sel.width / 2 - 6, -sel.height / 2 - 6, sel.width + 12, sel.height + 12)
       ctx.setLineDash([])
 
-      // Resize handle (bottom-right)
+      // 4-Corner Resize handles (matching ProCCD Screenshot 7!)
       ctx.fillStyle = '#FFFFFF'
       ctx.strokeStyle = '#C98A3A'
-      ctx.lineWidth = 4
-      ctx.beginPath()
-      ctx.arc(sel.width / 2 + 6, sel.height / 2 + 6, 16, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
+      ctx.lineWidth = 3.5
+      const corners = [
+        [-sel.width / 2 - 6, -sel.height / 2 - 6],
+        [sel.width / 2 + 6, -sel.height / 2 - 6],
+        [-sel.width / 2 - 6, sel.height / 2 + 6],
+        [sel.width / 2 + 6, sel.height / 2 + 6],
+      ]
+      for (const [cx, cy] of corners) {
+        ctx.beginPath()
+        ctx.arc(cx, cy, 14, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+      }
 
       // Rotate handle (top-center)
       ctx.beginPath()

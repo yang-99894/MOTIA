@@ -33,7 +33,7 @@ export type StickerBorderMode = 'none' | 'white' | 'cream' | 'dashed'
 
 export interface CollageBaseLayer {
   id: string
-  type: 'photo' | 'sticker' | 'text' | 'doodle' | 'widget'
+  type: 'photo' | 'sticker' | 'text' | 'doodle' | 'widget' | 'frame'
   name: string
   x: number // center x in logical canvas coords
   y: number // center y in logical canvas coords
@@ -101,7 +101,51 @@ export interface WidgetLayer extends CollageBaseLayer {
   accentColor: string
 }
 
-export type CollageLayer = PhotoLayer | StickerLayer | TextLayer | DoodleLayer | WidgetLayer
+export interface FrameSlot {
+  id: string
+  /** Normalized 0..1 left relative to frame width */
+  x: number
+  /** Normalized 0..1 top relative to frame height */
+  y: number
+  /** Normalized 0..1 width relative to frame width */
+  w: number
+  /** Normalized 0..1 height relative to frame height */
+  h: number
+  /** Optional local slot tilt in degrees */
+  rotation?: number
+  /** Slot clip shape */
+  shape?: 'rect' | 'ellipse' | 'heart'
+  /** Normalized corner radius relative to min(slotW, slotH) */
+  radius?: number
+  /** User photo inside this slot */
+  photoSrc?: string
+  /** Pan X (-1..1) */
+  offsetX?: number
+  /** Pan Y (-1..1) */
+  offsetY?: number
+  /** Zoom scale (1..3) */
+  scale?: number
+  /** Optional filter */
+  filter?: PhotoLayer['filter']
+}
+
+export interface FrameLayer extends CollageBaseLayer {
+  type: 'frame'
+  frameId: string
+  frameSrc: string
+  slots: FrameSlot[]
+  flipX?: boolean
+  flipY?: boolean
+  shadow: boolean
+}
+
+export type CollageLayer =
+  | PhotoLayer
+  | StickerLayer
+  | TextLayer
+  | DoodleLayer
+  | WidgetLayer
+  | FrameLayer
 
 export type GradientDirection =
   | 'to-bottom'

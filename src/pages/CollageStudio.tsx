@@ -34,6 +34,9 @@ import {
   BookTemplate,
   RefreshCw,
   SlidersHorizontal,
+  Frame,
+  FlipHorizontal2,
+  FlipVertical2,
   X,
 } from 'lucide-react'
 import {
@@ -43,7 +46,7 @@ import {
   type CollageLayer,
   type CollageProject,
   type DoodleLayer,
-  type FrameStyleId,
+  type FrameLayer,
   type PhotoLayer,
   type PhotoMaskId,
   type StickerBorderMode,
@@ -53,10 +56,11 @@ import {
   type WidgetLayer,
 } from '../types'
 import {
-  OFFICIAL_FRAMES,
   OFFICIAL_STICKERS,
 } from '../assets/assetRegistry'
+import { type FrameAssetItem } from '../assets/frameLibrary'
 import { BackgroundPanel } from '../components/BackgroundPanel'
+import { FramePanel } from '../components/FramePanel'
 import { StickerPanel } from '../components/StickerPanel'
 import { OFFICIAL_TEMPLATES, type CollageTemplate } from '../assets/templates'
 import {
@@ -87,6 +91,7 @@ type LeftRailTab =
   | 'templates'
   | 'layout'
   | 'photo'
+  | 'frame'
   | 'sticker'
   | 'widgets'
   | 'text'
@@ -121,7 +126,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const [future, setFuture] = useState<CollageLayer[][]>([])
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [railTab, setRailTab] = useState<LeftRailTab>('sticker')
+  const [activeFrameSlotIdx, setActiveFrameSlotIdx] = useState<number | null>(null)
+  const [railTab, setRailTab] = useState<LeftRailTab>('frame')
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true)
   const [mobileSheet, setMobileSheet] = useState<MobileSheetMode>(null)
   const [customStickers, setCustomStickers] = useState<CustomStickerAsset[]>([])
@@ -146,6 +152,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   const [toast, setToast] = useState<string | null>(null)
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const frameSlotInputRef = useRef<HTMLInputElement | null>(null)
+  const pendingSlotTargetRef = useRef<{ layerId: string; slotIndex: number } | null>(null)
+  const pointerDownInfoRef = useRef<{ x: number; y: number } | null>(null)
   const imageCacheRef = useRef<Map<string, HTMLImageElement>>(new Map())
   const customBgImgRef = useRef<HTMLImageElement | null>(null)
   const [renderTick, setRenderTick] = useState(0)
@@ -205,6 +214,13 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     for (const l of layers) {
       if ((l.type === 'photo' || l.type === 'sticker') && !imageCacheRef.current.has(l.src)) {
         urls.add(l.src)
+      } else if (l.type === 'frame') {
+        if (!imageCacheRef.current.has(l.frameSrc)) urls.add(l.frameSrc)
+        for (const s of l.slots) {
+          if (s.photoSrc && !imageCacheRef.current.has(s.photoSrc)) {
+            urls.add(s.photoSrc)
+          }
+        }
       }
     }
     if (urls.size === 0) return
@@ -247,6 +263,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       layers: displayLayers,
       imageCache: imageCacheRef.current,
       selectedLayerId: doodleActive ? null : selectedId,
+      activeFrameSlotIndex:
+        !doodleActive && selectedLayer?.type === 'frame' ? activeFrameSlotIdx : null,
       showGuides: true,
     })
 
@@ -283,6 +301,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     backgroundConfig,
     layers,
     selectedId,
+    activeFrameSlotIdx,
+    selectedLayer,
     doodleActive,
     renderTick,
     paperTilt,
@@ -731,6 +751,190 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     triggerJellyFeedback()
   }
 
+  const handleSelectFrameAsset = async (
+    frameAsset: FrameAssetItem,
+    mode: 'replace' | 'add'
+  ) => {
+    try {
+      if (!imageCacheRef.current.has(frameAsset.src)) {
+        const img = await loadImage(frameAsset.src)
+        imageCacheRef.current.set(frameAsset.src, img)
+      }
+    } catch {
+      // fallback to async cache effect
+    }
+
+    const screenW = logicalWidth / screens
+    const targetMax = Math.min(screenW, logicalHeight) * 0.72
+    const scale = targetMax / Math.max(frameAsset.width, frameAsset.height)
+    const w = Math.round(frameAsset.width * scale)
+    const h = Math.round(frameAsset.height * scale)
+
+    if (mode === 'replace' && selectedLayer && selectedLayer.type === 'frame') {
+      const mergedSlots = frameAsset.slots.map((s, idx) => {
+        const prev = selectedLayer.slots[idx]
+        return {
+          ...s,
+          photoSrc: prev?.photoSrc,
+          offsetX: prev?.offsetX,
+          offsetY: prev?.offsetY,
+          scale: prev?.scale,
+          filter: prev?.filter,
+        }
+      })
+      const curMax = Math.max(selectedLayer.width, selectedLayer.height)
+      const repScale = curMax / Math.max(frameAsset.width, frameAsset.height)
+      commitLayers(
+        layers.map((l) =>
+          l.id === selectedLayer.id && l.type === 'frame'
+            ? {
+                ...l,
+                name: frameAsset.name,
+                frameId: frameAsset.id,
+                frameSrc: frameAsset.src,
+                width: Math.round(frameAsset.width * repScale),
+                height: Math.round(frameAsset.height * repScale),
+                slots: mergedSlots,
+              }
+            : l
+        )
+      )
+      setActiveFrameSlotIdx(0)
+      setMobileSheet(null)
+      triggerJellyFeedback()
+      showToast(`已切换为「${frameAsset.name}」`)
+      return
+    }
+
+    const newFrame: FrameLayer = {
+      id: uid(),
+      type: 'frame',
+      name: frameAsset.name,
+      frameId: frameAsset.id,
+      frameSrc: frameAsset.src,
+      x: Math.round(screenW / 2),
+      y: Math.round(logicalHeight / 2),
+      width: w,
+      height: h,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      shadow: true,
+      flipX: false,
+      flipY: false,
+      slots: frameAsset.slots.map((s) => ({ ...s })),
+    }
+
+    commitLayers([...layers, newFrame])
+    setSelectedId(newFrame.id)
+    setActiveFrameSlotIdx(0)
+    setDoodleActive(false)
+    setMobileSheet(null)
+    triggerJellyFeedback()
+    showToast('点击相框内的「+」即可选择照片放入')
+  }
+
+  const triggerFrameSlotUpload = (layerId: string, slotIndex: number) => {
+    pendingSlotTargetRef.current = { layerId, slotIndex }
+    if (frameSlotInputRef.current) {
+      frameSlotInputRef.current.value = ''
+      frameSlotInputRef.current.click()
+    }
+  }
+
+  const handleFrameSlotFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    const target = pendingSlotTargetRef.current
+    if (files.length === 0 || !target) return
+
+    const frameLayer = layers.find(
+      (l): l is FrameLayer => l.id === target.layerId && l.type === 'frame'
+    )
+    if (!frameLayer) return
+
+    const loadedUrls: string[] = []
+    for (const file of files.slice(0, frameLayer.slots.length)) {
+      const src = await readFileAsDataURL(file)
+      const img = await loadImage(src)
+      imageCacheRef.current.set(src, img)
+      loadedUrls.push(src)
+    }
+
+    const nextSlots = frameLayer.slots.map((s) => ({ ...s }))
+    // Fill clicked slot first
+    nextSlots[target.slotIndex] = {
+      ...nextSlots[target.slotIndex],
+      photoSrc: loadedUrls[0],
+      offsetX: 0,
+      offsetY: 0,
+      scale: 1,
+    }
+
+    // If user selected multiple photos at once, fill remaining empty/subsequent slots automatically!
+    if (loadedUrls.length > 1) {
+      const candidateIndices: number[] = []
+      for (let i = 0; i < nextSlots.length; i++) {
+        if (i !== target.slotIndex && !nextSlots[i].photoSrc) candidateIndices.push(i)
+      }
+      for (let i = 0; i < nextSlots.length; i++) {
+        if (i !== target.slotIndex && !candidateIndices.includes(i)) candidateIndices.push(i)
+      }
+      for (let k = 1; k < loadedUrls.length && k - 1 < candidateIndices.length; k++) {
+        const idx = candidateIndices[k - 1]
+        nextSlots[idx] = {
+          ...nextSlots[idx],
+          photoSrc: loadedUrls[k],
+          offsetX: 0,
+          offsetY: 0,
+          scale: 1,
+        }
+      }
+    }
+
+    updateLayer(frameLayer.id, { slots: nextSlots })
+    setActiveFrameSlotIdx(target.slotIndex)
+    triggerJellyFeedback()
+    showToast(
+      loadedUrls.length > 1 ? `已自动填入 ${loadedUrls.length} 张照片 ✓` : '照片已放入相框 ✓'
+    )
+    e.target.value = ''
+  }
+
+  const updateFrameSlot = (
+    layer: FrameLayer,
+    slotIndex: number,
+    patch: Partial<FrameLayer['slots'][number]>
+  ) => {
+    const nextSlots = layer.slots.map((s, idx) => (idx === slotIndex ? { ...s, ...patch } : s))
+    updateLayer(layer.id, { slots: nextSlots })
+  }
+
+  const hitTestFrameSlot = (
+    layer: FrameLayer,
+    pt: { x: number; y: number }
+  ): number | null => {
+    const rad = (-layer.rotation * Math.PI) / 180
+    const dx = pt.x - layer.x
+    const dy = pt.y - layer.y
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
+    const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
+    if (Math.abs(lx) > layer.width / 2 || Math.abs(ly) > layer.height / 2) return null
+
+    const u = (lx + layer.width / 2) / layer.width
+    const v = (ly + layer.height / 2) / layer.height
+
+    for (let i = layer.slots.length - 1; i >= 0; i--) {
+      const s = layer.slots[i]
+      const effX = layer.flipX ? 1 - s.x - s.w : s.x
+      const effY = layer.flipY ? 1 - s.y - s.h : s.y
+      if (u >= effX && u <= effX + s.w && v >= effY && v <= effY + s.h) {
+        return i
+      }
+    }
+    return null
+  }
+
   const handleApplyTemplate = (tpl: CollageTemplate) => {
     setScreens(tpl.screens)
     setRatio(tpl.ratio)
@@ -841,7 +1045,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   }
 
   // Pointer helpers
-  const getLogicalPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const getLogicalPoint = (e: { clientX: number; clientY: number }) => {
     const canvas = canvasRef.current!
     const rect = canvas.getBoundingClientRect()
     return {
@@ -850,11 +1054,58 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     }
   }
 
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (doodleActive || !canvasRef.current) return
+    const pt = getLogicalPoint(e)
+    const down = pointerDownInfoRef.current
+    if (down && Math.hypot(pt.x - down.x, pt.y - down.y) > 16) return
+
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers[i]
+      if (!l.visible || l.type === 'doodle') continue
+      const rad = (-l.rotation * Math.PI) / 180
+      const dx = pt.x - l.x
+      const dy = pt.y - l.y
+      const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
+      const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
+      if (Math.abs(lx) <= l.width / 2 + 12 && Math.abs(ly) <= l.height / 2 + 12) {
+        if (l.type === 'frame') {
+          const slotIdx = hitTestFrameSlot(l, pt)
+          if (slotIdx !== null) {
+            setSelectedId(l.id)
+            setActiveFrameSlotIdx(slotIdx)
+            if (!l.slots[slotIdx].photoSrc) {
+              triggerFrameSlotUpload(l.id, slotIdx)
+            }
+          }
+        }
+        return
+      }
+    }
+  }
+
+  const handleCanvasDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (doodleActive || !canvasRef.current) return
+    const pt = getLogicalPoint(e)
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers[i]
+      if (!l.visible || l.type !== 'frame') continue
+      const slotIdx = hitTestFrameSlot(l, pt)
+      if (slotIdx !== null) {
+        setSelectedId(l.id)
+        setActiveFrameSlotIdx(slotIdx)
+        triggerFrameSlotUpload(l.id, slotIdx)
+        return
+      }
+    }
+  }
+
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current
     if (!canvas) return
     canvas.setPointerCapture(e.pointerId)
     const pt = getLogicalPoint(e)
+    pointerDownInfoRef.current = pt
 
     if (doodleActive) {
       const doodleId = uid()
@@ -913,7 +1164,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         }
         return
       }
-      if (Math.hypot(lx - (selectedLayer.width / 2 + 6), ly - (selectedLayer.height / 2 + 6)) < 44) {
+      const cornerHit =
+        Math.hypot(Math.abs(lx) - (selectedLayer.width / 2 + 6), Math.abs(ly) - (selectedLayer.height / 2 + 6)) < 44
+      if (cornerHit) {
         dragRef.current = {
           mode: 'resize',
           layerId: selectedLayer.id,
@@ -1077,6 +1330,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     { id: 'templates', label: '模板', icon: BookTemplate },
     { id: 'layout', label: '布局', icon: LayoutGrid },
     { id: 'photo', label: '照片', icon: ImagePlus },
+    { id: 'frame', label: '边框', icon: Frame },
     { id: 'sticker', label: '贴纸', icon: Sticker },
     { id: 'widgets', label: '组件', icon: AppWindow },
     { id: 'text', label: '文字', icon: Type },
@@ -1238,6 +1492,21 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               onChange={handlePhotoUpload}
             />
           </label>
+        </div>
+      )
+    }
+
+    if (tab === 'frame') {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">真实材质相框</span>
+            <span className="font-mono-tech text-[10px] text-[#8A8177]">点框内 + 选图</span>
+          </div>
+          <FramePanel
+            hasSelectedFrame={selectedLayer?.type === 'frame'}
+            onSelectFrame={(item, mode) => handleSelectFrameAsset(item, mode)}
+          />
         </div>
       )
     }
@@ -1691,26 +1960,17 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               </button>
             </div>
 
-            <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">相框样式</div>
-              <div className="grid grid-cols-3 gap-1 lg:grid-cols-2">
-                {OFFICIAL_FRAMES.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() =>
-                      updateLayer(selectedLayer.id, { frame: f.id as FrameStyleId })
-                    }
-                    className={`rounded-lg border py-1.5 text-[11px] ${
-                      selectedLayer.frame === f.id
-                        ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
-                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                    }`}
-                  >
-                    {f.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <button
+              onClick={() => {
+                setRailTab('frame')
+                setDrawerOpen(true)
+                setMobileSheet('frame')
+              }}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F2EFE7] py-2 text-[11px] font-medium text-[#292A27] transition hover:border-[#292A27]"
+            >
+              <Frame className="h-3.5 w-3.5 text-[#C85A4B]" />
+              打开真实材质「边框」库（相机 / 拍立得 / 多宫格）
+            </button>
 
             <div>
               <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
@@ -1830,6 +2090,231 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
             <label className="flex items-center justify-between text-xs text-[#4E4740]">
               <span>纸张立体投影</span>
+              <input
+                type="checkbox"
+                checked={selectedLayer.shadow}
+                onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
+                className="accent-[#292A27]"
+              />
+            </label>
+          </div>
+        )}
+
+        {/* FRAME LAYER CONTROLS (Multi-Slot Photos, Flip, Opacity & Crop!) */}
+        {selectedLayer.type === 'frame' && (
+          <div className="space-y-3.5">
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                onClick={() =>
+                  updateLayer(selectedLayer.id, { flipX: !selectedLayer.flipX })
+                }
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-[11px] font-medium transition ${
+                  selectedLayer.flipX
+                    ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                    : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#3E3832]'
+                }`}
+              >
+                <FlipHorizontal2 className="h-3.5 w-3.5" />
+                水平翻转
+              </button>
+              <button
+                onClick={() =>
+                  updateLayer(selectedLayer.id, { flipY: !selectedLayer.flipY })
+                }
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border py-1.5 text-[11px] font-medium transition ${
+                  selectedLayer.flipY
+                    ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                    : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#3E3832]'
+                }`}
+              >
+                <FlipVertical2 className="h-3.5 w-3.5" />
+                垂直翻转
+              </button>
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-[#E2DACB] bg-[#FDFCF9] p-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-[#292A27]">
+                  相框照片格 ({selectedLayer.slots.filter((s) => s.photoSrc).length}/
+                  {selectedLayer.slots.length})
+                </span>
+                <button
+                  onClick={() => {
+                    const firstEmpty = selectedLayer.slots.findIndex((s) => !s.photoSrc)
+                    triggerFrameSlotUpload(
+                      selectedLayer.id,
+                      firstEmpty >= 0 ? firstEmpty : activeFrameSlotIdx ?? 0
+                    )
+                  }}
+                  className="rounded-full bg-[#292A27] px-2.5 py-0.5 text-[10px] font-medium text-[#FAF8F3]"
+                >
+                  {selectedLayer.slots.length > 1 ? '批量导入照片' : '选图 / 换图'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {selectedLayer.slots.map((slot, idx) => {
+                  const isActive = (activeFrameSlotIdx ?? 0) === idx
+                  return (
+                    <div
+                      key={slot.id}
+                      onClick={() => setActiveFrameSlotIdx(idx)}
+                      className={`flex cursor-pointer items-center gap-2 rounded-lg border p-1.5 transition ${
+                        isActive
+                          ? 'border-[#C85A4B] bg-[#FAF4F0]'
+                          : 'border-[#E6DFD2] bg-[#FAF8F3]'
+                      }`}
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#D5D6DC]">
+                        {slot.photoSrc ? (
+                          <img
+                            src={slot.photoSrc}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-xs font-bold text-[#45464B]">+</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-semibold text-[#292A27]">
+                          照片格 {idx + 1}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              triggerFrameSlotUpload(selectedLayer.id, idx)
+                            }}
+                            className="text-[10px] font-medium text-[#C85A4B] underline"
+                          >
+                            {slot.photoSrc ? '换图' : '选图'}
+                          </button>
+                          {slot.photoSrc && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                updateFrameSlot(selectedLayer, idx, { photoSrc: undefined })
+                              }}
+                              className="text-[10px] text-[#8A8177]"
+                            >
+                              清空
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Active Slot Zoom, Pan & Filter */}
+              {(() => {
+                const curIdx = activeFrameSlotIdx ?? 0
+                const curSlot = selectedLayer.slots[curIdx]
+                if (!curSlot?.photoSrc) return null
+                return (
+                  <div className="space-y-2 border-t border-[#EAE3D6] pt-2">
+                    <div className="text-[10px] font-medium text-[#6B635B]">
+                      调整「照片格 {curIdx + 1}」构图
+                    </div>
+                    <div>
+                      <div className="mb-0.5 flex justify-between text-[10px] text-[#6B635B]">
+                        <span>画面缩放</span>
+                        <span className="font-mono-tech">
+                          {Math.round((curSlot.scale || 1) * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={100}
+                        max={260}
+                        value={Math.round((curSlot.scale || 1) * 100)}
+                        onChange={(e) =>
+                          updateFrameSlot(selectedLayer, curIdx, {
+                            scale: Number(e.target.value) / 100,
+                          })
+                        }
+                        className="studio-slider w-full"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <div className="mb-0.5 text-[10px] text-[#6B635B]">左右移动</div>
+                        <input
+                          type="range"
+                          min={-100}
+                          max={100}
+                          value={Math.round((curSlot.offsetX || 0) * 100)}
+                          onChange={(e) =>
+                            updateFrameSlot(selectedLayer, curIdx, {
+                              offsetX: Number(e.target.value) / 100,
+                            })
+                          }
+                          className="studio-slider w-full"
+                        />
+                      </div>
+                      <div>
+                        <div className="mb-0.5 text-[10px] text-[#6B635B]">上下移动</div>
+                        <input
+                          type="range"
+                          min={-100}
+                          max={100}
+                          value={Math.round((curSlot.offsetY || 0) * 100)}
+                          onChange={(e) =>
+                            updateFrameSlot(selectedLayer, curIdx, {
+                              offsetY: Number(e.target.value) / 100,
+                            })
+                          }
+                          className="studio-slider w-full"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(
+                        [
+                          ['none', '原图'],
+                          ['cream', '奶油'],
+                          ['warm', '暖阳'],
+                          ['film', '胶片'],
+                          ['vintage', '复古'],
+                          ['bw', '黑白'],
+                        ] as [PhotoLayer['filter'], string][]
+                      ).map(([fid, label]) => (
+                        <button
+                          key={fid}
+                          onClick={() =>
+                            updateFrameSlot(selectedLayer, curIdx, { filter: fid })
+                          }
+                          className={`rounded-md border py-0.5 text-[10px] ${
+                            (curSlot.filter || 'none') === fid
+                              ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
+                              : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })()}
+            </div>
+
+            <button
+              onClick={() => {
+                setRailTab('frame')
+                setDrawerOpen(true)
+                setMobileSheet('frame')
+              }}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F2EFE7] py-1.5 text-[11px] font-medium text-[#292A27]"
+            >
+              <Frame className="h-3.5 w-3.5" />
+              切换其他边框款式（保留照片）
+            </button>
+
+            <label className="flex items-center justify-between text-xs text-[#4E4740]">
+              <span>相框立体投影</span>
               <input
                 type="checkbox"
                 checked={selectedLayer.shadow}
@@ -1988,6 +2473,16 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
   return (
     <div className="sunlit-paper-desk relative flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden md:flex-row md:gap-3 md:p-3.5">
+      {/* Hidden file input triggered when tapping "+" inside any FrameLayer slot on the canvas! */}
+      <input
+        ref={frameSlotInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={handleFrameSlotFilesChange}
+      />
+
       {/* Toast */}
       <AnimatePresence>
         {toast && (
@@ -2112,6 +2607,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         >
           <canvas
             ref={canvasRef}
+            onClick={handleCanvasClick}
+            onDoubleClick={handleCanvasDoubleClick}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -2166,6 +2663,33 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 <SlidersHorizontal className="h-3 w-3" />
                 编辑属性
               </button>
+              {selectedLayer.type === 'frame' && (
+                <>
+                  <button
+                    onClick={() => {
+                      const firstEmpty = selectedLayer.slots.findIndex((s) => !s.photoSrc)
+                      triggerFrameSlotUpload(
+                        selectedLayer.id,
+                        firstEmpty >= 0 ? firstEmpty : activeFrameSlotIdx ?? 0
+                      )
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+                  >
+                    <ImagePlus className="h-3 w-3" />
+                    填图
+                  </button>
+                  <button
+                    onClick={() =>
+                      updateLayer(selectedLayer.id, { flipX: !selectedLayer.flipX })
+                    }
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+                    title="翻转"
+                  >
+                    <FlipHorizontal2 className="h-3 w-3" />
+                    翻转
+                  </button>
+                </>
+              )}
               {selectedLayer.type === 'photo' && (
                 <button
                   onClick={() => handleCutoutPhoto(selectedLayer, 'ai')}
@@ -2176,6 +2700,19 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                   {cutoutStatus ? '抠图中...' : '抠图'}
                 </button>
               )}
+              <button
+                onClick={() =>
+                  updateLayer(selectedLayer.id, { locked: !selectedLayer.locked })
+                }
+                className={`p-1.5 ${selectedLayer.locked ? 'text-[#C85A4B]' : 'text-[#5A534B]'}`}
+                title={selectedLayer.locked ? '解锁' : '锁定'}
+              >
+                {selectedLayer.locked ? (
+                  <Lock className="h-3.5 w-3.5" />
+                ) : (
+                  <Unlock className="h-3.5 w-3.5" />
+                )}
+              </button>
               <button
                 onClick={() => duplicateLayer(selectedLayer)}
                 className="p-1.5 text-[#5A534B]"
