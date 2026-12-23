@@ -84,7 +84,6 @@ const PanoramaPreviewCard: React.FC<{
             loading="lazy"
             className="block h-auto w-full select-none object-cover"
           />
-          {/* Invisible snap targets for each screen */}
           <div className="pointer-events-none absolute inset-0 flex">
             {Array.from({ length: tpl.screens }).map((_, i) => (
               <div key={i} className="h-full flex-1 snap-start" />
@@ -93,7 +92,6 @@ const PanoramaPreviewCard: React.FC<{
         </div>
       </div>
 
-      {/* Pagination Dots */}
       <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 backdrop-blur-xs">
         {Array.from({ length: tpl.screens }).map((_, i) => (
           <button
@@ -146,37 +144,37 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
   return (
     <div className="space-y-3">
       {/* Header Row */}
-      <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
+      <div className="flex items-center justify-between">
         <div>
-          <span className="font-serif-sc text-sm font-bold text-[#292A27]">创作者模板</span>
-          <span className="ml-1.5 font-mono-tech text-[10px] text-[#8A8177]">
-            {OFFICIAL_TEMPLATES.length} 套精装
+          <span className="text-[14px] font-bold text-[#F5F2EB]">创作者模板</span>
+          <span className="ml-1.5 text-[11px] text-[#7E7E8A]">
+            {OFFICIAL_TEMPLATES.length} 套
           </span>
         </div>
         <button
           type="button"
           onClick={() => openShowcaseAt(activeTemplateId || undefined)}
-          className="key key-accent inline-flex items-center gap-1 rounded-full bg-[#292A27] px-2.5 py-1 text-[10px] font-medium text-[#FAF8F3] shadow-xs transition hover:bg-[#3D3E3A]"
+          className="key inline-flex h-7 items-center gap-1 px-2.5 text-[11px]"
         >
-          <Maximize2 className="h-2.5 w-2.5" />
-          <span>大图广场</span>
+          <Maximize2 className="h-3 w-3" />
+          <span>广场</span>
         </button>
       </div>
 
       {/* Quick Photo Swap Banner once any template / photo slots exist on canvas */}
       {replaceableSlotCount > 0 && (
-        <div className="space-y-1.5 rounded-xl border border-[#DFD5C5] bg-[#F7F3EA] p-2.5">
-          <div className="flex items-center justify-between text-[10px] text-[#6E665D]">
-            <span className="font-semibold text-[#292A27]">
-              当前画布含 {replaceableSlotCount} 个照片位
+        <div className="space-y-2 rounded-xl border border-[#2D2D36] bg-[#202026] p-2.5">
+          <div className="flex items-center justify-between text-[10px] text-[#8E8E9A]">
+            <span className="font-semibold text-[#EAE8E3]">
+              已含 {replaceableSlotCount} 个照片位
             </span>
-            <span>保留全部贴纸与排版</span>
+            <span>保留全部装饰图层</span>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={onTriggerBatchReplace}
-              className="key key-accent inline-flex items-center justify-center gap-1 rounded-lg bg-[#292A27] px-2 py-1.5 text-[11px] font-medium text-[#FAF8F3] transition hover:bg-[#3D3E3A]"
+              className="key-tinted inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] transition"
             >
               <ImagePlus className="h-3 w-3 shrink-0" />
               <span className="truncate">批量换我的图</span>
@@ -184,7 +182,7 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
             <button
               type="button"
               onClick={onClearToPlusSlots}
-              className="key inline-flex items-center justify-center gap-1 rounded-lg border border-[#D4CBBBE0] bg-[#FDFCF9] px-2 py-1.5 text-[11px] font-medium text-[#3C3630] transition hover:border-[#292A27]"
+              className="key inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px]"
             >
               <Plus className="h-3 w-3 shrink-0" />
               <span className="truncate">变空白 + 框</span>
@@ -202,10 +200,8 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
               key={cat.id}
               type="button"
               onClick={() => setCategory(cat.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                active
-                  ? 'key-chip is-on'
-                  : 'key-chip'
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 text-[11.5px] ${
+                active ? 'key-chip is-on' : 'key-chip'
               }`}
             >
               {cat.label}
@@ -214,25 +210,22 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
         })}
       </div>
 
-      {/* 2-Column Editorial Waterfall / Masonry Grid (ProCCD Creator Gallery Style) */}
+      {/* 2-Column Darkroom Gallery Masonry */}
       <div className="columns-2 gap-2.5 space-y-2.5">
         {filteredTemplates.map((tpl) => {
           const isCurrent = activeTemplateId === tpl.id
           return (
             <div
               key={tpl.id}
-              className={`group break-inside-avoid overflow-hidden rounded-xl border bg-[#19191C] text-[#F5F2EB] shadow-sm transition ${
+              onClick={() => onApplyTemplate(tpl, false)}
+              className={`group break-inside-avoid cursor-pointer overflow-hidden rounded-[10px] border bg-[#212126] transition ${
                 isCurrent
-                  ? 'border-[#C85A4B] ring-1 ring-[#C85A4B]'
-                  : 'border-[#2B2B30] hover:border-[#52525B]'
+                  ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/40'
+                  : 'border-[#2E2E37] hover:border-[#4A4A57]'
               }`}
             >
               {/* Rendered Template Cover */}
-              <div
-                onClick={() => openShowcaseAt(tpl.id)}
-                className="relative cursor-pointer overflow-hidden bg-[#222226]"
-                title="点击查看高清大图与跨屏预览"
-              >
+              <div className="relative overflow-hidden bg-[#18181C]">
                 <img
                   src={tpl.previewUrl}
                   alt={tpl.name}
@@ -240,10 +233,23 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                   className="block w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                 />
 
+                {/* Subtle top-left zoom-to-gallery trigger on hover */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    openShowcaseAt(tpl.id)
+                  }}
+                  title="大图预览"
+                  className="absolute left-1.5 top-1.5 hidden h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white/90 backdrop-blur-xs transition hover:bg-black/85 group-hover:flex"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                </button>
+
                 {tpl.screens > 1 && (
                   <>
-                    <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 px-1.5 py-0.5 font-mono-tech text-[9px] font-semibold text-white backdrop-blur-xs">
-                      {tpl.screens}屏长卷
+                    <span className="absolute right-1.5 top-1.5 rounded-md bg-black/70 px-1.5 py-0.5 font-mono-tech text-[9px] font-medium text-white/90 backdrop-blur-xs">
+                      {tpl.screens}屏
                     </span>
                     <div className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/45 px-1.5 py-0.5">
                       {Array.from({ length: tpl.screens }).map((_, idx) => (
@@ -259,31 +265,21 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                 )}
               </div>
 
-              {/* Card Metadata + 1-Click Use */}
-              <div className="space-y-1.5 p-2">
-                <div className="truncate text-[11px] font-medium text-[#F4F1EA]">
+              {/* Quiet Editorial Card Footer (no loud repeated pink pills!) */}
+              <div className="flex items-center justify-between gap-1.5 px-2 py-1.5">
+                <span className="truncate text-[11px] font-medium text-[#EAE8E3]">
                   {tpl.name}
-                </div>
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate font-mono-tech text-[9px] text-[#A1A1AA]">
-                    {tpl.code} · {tpl.ratio} · {tpl.photoCount}图
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onApplyTemplate(tpl, false)}
-                    className="key key-accent inline-flex shrink-0 items-center gap-0.5 px-2 py-0.5 text-[10px]"
-                  >
-                    <ArrowDownToLine className="h-2.5 w-2.5" />
-                    <span>使用</span>
-                  </button>
-                </div>
+                </span>
+                <span className="shrink-0 font-mono-tech text-[9.5px] text-[#8A8A96]">
+                  {tpl.ratio}·{tpl.photoCount}图
+                </span>
               </div>
             </div>
           )
         })}
       </div>
 
-      {/* Full-Screen Immersive Creator Template Showcase Modal (Matches ProCCD Feed 1:1, 100% Free) */}
+      {/* Full-Screen Immersive Creator Template Showcase Modal */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -296,37 +292,27 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                 transition={{ duration: 0.18 }}
                 className="fixed inset-0 z-50 flex flex-col bg-[#111113] text-[#F5F2EB]"
               >
-                {/* Top Dark Studio Navigation Bar */}
                 <div className="mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between px-4 pb-2.5 pt-3.5">
                   <button
                     type="button"
                     onClick={() => setShowcaseOpen(false)}
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-[#A1A1AA] transition hover:text-white"
+                    className="key inline-flex h-8 items-center gap-1 px-2.5 text-xs"
                   >
-                    <ChevronLeft className="h-4 w-4" />
-                    <span>返回工作台</span>
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>返回暗房</span>
                   </button>
 
-                  <div className="font-serif-sc text-base font-bold tracking-wide text-white">
-                    创作者模板
+                  <div className="text-sm font-bold tracking-wide text-white">
+                    创作者模板广场
                   </div>
 
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-medium text-[#D4D4DC]">
                     <Sparkles className="h-2.5 w-2.5" />
-                    全站免费
+                    免费无水印
                   </span>
                 </div>
 
-                {/* Editorial Double-Dash Divider (= = = = =) */}
-                <div
-                  aria-hidden="true"
-                  className="mx-auto w-full max-w-2xl shrink-0 overflow-hidden px-4 pb-2 text-center font-mono-tech text-[10px] tracking-[0.45em] text-white/20 select-none"
-                >
-                  = = = = = = = = = = = = = = = = = = = = = = = = = =
-                </div>
-
-                {/* Category Filter Bar inside Modal */}
-                <div className="mx-auto flex w-full max-w-2xl shrink-0 items-center gap-2 overflow-x-auto px-4 pb-3 no-scrollbar">
+                <div className="no-scrollbar mx-auto flex w-full max-w-2xl shrink-0 items-center gap-2 overflow-x-auto px-4 pb-3 pt-1">
                   {TEMPLATE_CATEGORIES.map((cat) => {
                     const active = category === cat.id
                     return (
@@ -334,10 +320,8 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                         key={cat.id}
                         type="button"
                         onClick={() => setCategory(cat.id)}
-                        className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium transition ${
-                          active
-                            ? 'bg-white text-[#121214]'
-                            : 'border border-white/15 bg-white/5 text-[#B4B4BE] hover:border-white/35 hover:text-white'
+                        className={`shrink-0 whitespace-nowrap px-3 py-1 text-xs ${
+                          active ? 'key-chip is-on' : 'key-chip'
                         }`}
                       >
                         {cat.label}
@@ -346,7 +330,6 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                   })}
                 </div>
 
-                {/* Scrollable Full-Bleed Editorial Feed */}
                 <div className="studio-scroll flex-1 overflow-y-auto pb-12">
                   <div className="mx-auto max-w-xl space-y-8 px-3 sm:px-4">
                     {filteredTemplates.map((tpl) => (
@@ -358,26 +341,19 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={SPRING_SNAPPY}
-                        className="overflow-hidden rounded-2xl border border-white/10 bg-[#18181B] shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+                        className="overflow-hidden rounded-2xl border border-[#2C2C34] bg-[#18181C] shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
                       >
-                        {/* Artwork (Single or Swipeable Multi-Screen Panorama) */}
                         <PanoramaPreviewCard tpl={tpl} />
 
-                        {/* Creator Metadata & Action Row (Exact ProCCD Feed Footer) */}
                         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/12 font-editorial text-[11px] font-bold text-white italic">
-                                M
-                              </span>
-                              <span className="truncate text-xs font-semibold text-white">
-                                {tpl.name}
-                              </span>
+                            <div className="truncate text-xs font-semibold text-white">
+                              {tpl.name}
                             </div>
-                            <div className="mt-1 flex items-center gap-2.5 font-mono-tech text-[11px] text-[#9CA3AF]">
+                            <div className="mt-1 flex items-center gap-2 font-mono-tech text-[11px] text-[#8E8E9A]">
                               <span>{tpl.code}</span>
                               <span>·</span>
-                              <span>比例 {tpl.ratio}</span>
+                              <span>{tpl.ratio}</span>
                               <span>·</span>
                               <span>{tpl.photoCount} 张照片位</span>
                               <span>·</span>
@@ -392,8 +368,7 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                                 onApplyTemplate(tpl, true)
                                 setShowcaseOpen(false)
                               }}
-                              title="套用模板并将所有照片位变为空白 + 号，方便逐一点选填图"
-                              className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#E4E4E7] transition hover:border-white/45 hover:bg-white/10"
+                              className="key inline-flex h-8 items-center gap-1 px-3 text-xs"
                             >
                               <Plus className="h-3.5 w-3.5" />
                               <span>空框套用</span>
@@ -405,10 +380,10 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                                 onApplyTemplate(tpl, false)
                                 setShowcaseOpen(false)
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white px-4 py-1.5 text-xs font-semibold text-[#121214] shadow-sm transition hover:bg-[#F4EFE6]"
+                              className="key key-accent inline-flex h-8 items-center gap-1.5 px-4 text-xs"
                             >
                               <ArrowDownToLine className="h-3.5 w-3.5" />
-                              <span>使用</span>
+                              <span>套用此模板</span>
                             </button>
                           </div>
                         </div>

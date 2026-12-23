@@ -41,14 +41,12 @@ export const FramePanel: React.FC<FramePanelProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Category Pills (Matching ProCCD Screenshots: 最近使用 | 拍立得 | 相机 | 多巴胺千禧 | 胶卷 | 圣诞 | 数码) */}
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
         <button
+          type="button"
           onClick={() => setActiveTab('recent')}
-          className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-medium transition ${
-            activeTab === 'recent'
-              ? 'key-chip is-on'
-              : 'key-chip'
+          className={`shrink-0 whitespace-nowrap px-2.5 py-1 text-[11px] ${
+            activeTab === 'recent' ? 'key-chip is-on' : 'key-chip'
           }`}
         >
           最近使用
@@ -58,11 +56,10 @@ export const FramePanel: React.FC<FramePanelProps> = ({
           return (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setActiveTab(cat.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-medium transition ${
-                active
-                  ? 'key-chip is-on'
-                  : 'key-chip'
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 text-[11px] ${
+                active ? 'key-chip is-on' : 'key-chip'
               }`}
             >
               {cat.label}
@@ -71,56 +68,54 @@ export const FramePanel: React.FC<FramePanelProps> = ({
         })}
       </div>
 
-      {/* When a FrameLayer is already selected on canvas: switch in-place vs add another frame */}
       {hasSelectedFrame && (
-        <div className="flex items-center justify-between gap-1.5 seg-track rounded-xl border border-[#DFD8CA] bg-[#F2EFE7] p-1 text-[11px]">
+        <div className="seg-track flex items-center justify-between gap-1 p-1 text-[11px]">
           <button
+            type="button"
             onClick={() => setInsertMode('replace')}
-            className={`flex-1 rounded-lg py-1 font-medium transition ${
-              insertMode === 'replace'
-                ? 'seg-on'
-                : 'text-[#6A635B] hover:text-[#292A27]'
+            className={`flex-1 py-1 font-medium transition ${
+              insertMode === 'replace' ? 'seg-on' : 'text-[#8E8E9A] hover:text-[#EAE8E3]'
             }`}
           >
-            替换当前边框（保留照片）
+            替换当前框
           </button>
           <button
+            type="button"
             onClick={() => setInsertMode('add')}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2.5 py-1 font-medium transition ${
-              insertMode === 'add'
-                ? 'seg-on'
-                : 'text-[#6A635B] hover:text-[#292A27]'
+            className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 font-medium transition ${
+              insertMode === 'add' ? 'seg-on' : 'text-[#8E8E9A] hover:text-[#EAE8E3]'
             }`}
           >
             <Plus className="h-3 w-3" />
-            新增边框
+            新增相框
           </button>
         </div>
       )}
 
       {visibleFrames.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#DFD8CA] bg-[#FAF8F3] py-8 text-center text-[11px] text-[#8E8A82]">
-          还没有最近使用过的边框，点选上方分类挑一款吧 ✦
+        <div className="rounded-xl border border-dashed border-[#30303A] bg-[#1F1F25] py-8 text-center text-[11px] text-[#8E8E9A]">
+          暂无最近使用的相框，点选上方分类挑一款吧
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {visibleFrames.map((item) => (
             <motion.button
               key={item.id}
+              type="button"
               title={item.name}
               whileHover={JELLY_HOVER}
               whileTap={JELLY_TAP}
               onClick={() => handlePick(item)}
-              className="group relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-[#3E4045] bg-[#34363B] p-2.5 transition hover:border-[#C85A4B] hover:bg-[#3B3E44]"
+              className="group relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-[#2F2F38] bg-[#24242B] p-2.5 transition hover:border-[var(--accent)] hover:bg-[#2B2B33]"
             >
               <img
                 src={item.src}
                 alt={item.name}
                 loading="lazy"
-                className="max-h-full max-w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)]"
+                className="max-h-full max-w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
               />
               {item.slots.length > 1 && (
-                <span className="absolute right-1.5 top-1.5 rounded-full bg-black/65 px-1.5 py-0.5 font-mono-tech text-[9px] text-white/90">
+                <span className="absolute right-1.5 top-1.5 rounded-md bg-black/65 px-1.5 py-0.5 font-mono-tech text-[9px] text-white/90">
                   {item.slots.length}格
                 </span>
               )}

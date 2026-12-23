@@ -483,10 +483,10 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
       })
 
   return (
-    <div className="sunlit-paper-desk flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3.5">
+    <div className="darkroom-desk flex h-[calc(100dvh-54px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-4 lg:p-3.5">
       {/* Upper 3D Flip Stage */}
       <main className="relative flex h-[46dvh] shrink-0 flex-col items-center justify-center p-3 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-4">
-        <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
+        <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#72727E] sm:flex">
           <span>DOUBLE-SIDED CARD</span>
           <span>·</span>
           <span>{flipped ? 'BACK SIDE' : 'FRONT SIDE'}</span>
@@ -590,23 +590,15 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
         </button>
       </main>
 
-      {/* Retro .exe Control Window */}
+      {/* Darkroom Control Panel */}
       <aside className="floating-studio-panel flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-b-none! pb-[env(safe-area-inset-bottom)] lg:w-[336px] lg:flex-none lg:rounded-[16px]! lg:pb-0">
-        <div className="win-bar shrink-0">
-          <span>♥ card.exe</span>
-          <span className="flex items-center gap-1">
-            <span className="win-dot text-[9px] leading-none">–</span>
-            <span className="win-dot text-[8px] leading-none">□</span>
-          </span>
-        </div>
-
-        <div className="px-3.5 pt-3">
+        <div className="px-3.5 pt-3.5">
           <div className="seg-track grid grid-cols-2 gap-1 p-1">
             <button
               type="button"
               onClick={() => setFlipped(false)}
               className={`py-1.5 text-xs font-bold transition ${
-                !flipped ? 'seg-on' : 'text-[#6C655D]'
+                !flipped ? 'seg-on' : 'text-[#9A9AA6]'
               }`}
             >
               正面照片
@@ -615,7 +607,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               type="button"
               onClick={() => setFlipped(true)}
               className={`py-1.5 text-xs font-bold transition ${
-                flipped ? 'seg-on' : 'text-[#6C655D]'
+                flipped ? 'seg-on' : 'text-[#9A9AA6]'
               }`}
             >
               背面写字
@@ -633,7 +625,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               </label>
 
               <div>
-                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">卡片版型</div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#D4D4DC]">卡片版型</div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(
                     [
@@ -656,7 +648,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               </div>
 
               <div>
-                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">相纸色调</div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#D4D4DC]">相纸色调</div>
                 <div className="grid grid-cols-5 gap-1.5">
                   {(Object.keys(PAPER_THEMES) as PaperTheme[]).map((k) => (
                     <button
@@ -678,7 +670,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               </div>
 
               <div>
-                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">照片滤镜</div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#D4D4DC]">照片滤镜</div>
                 <div className="grid grid-cols-5 gap-1">
                   {(
                     [
@@ -704,7 +696,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               </div>
 
               <div>
-                <div className="mb-1 text-[11px] font-bold text-[#4E4740]">正面题字</div>
+                <div className="mb-1 text-[11px] font-bold text-[#D4D4DC]">正面题字</div>
                 <input
                   value={frontCaption}
                   onChange={(e) => setFrontCaption(e.target.value)}
@@ -715,7 +707,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
           ) : (
             <div className="space-y-3.5">
               <div>
-                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">背面纸张底纹</div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#D4D4DC]">背面纸张底纹</div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(
                     [
@@ -740,7 +732,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               </div>
 
               <div>
-                <div className="mb-1 text-[11px] font-bold text-[#4E4740]">抬头</div>
+                <div className="mb-1 text-[11px] font-bold text-[#D4D4DC]">抬头</div>
                 <input
                   value={backTitle}
                   onChange={(e) => setBackTitle(e.target.value)}
@@ -749,7 +741,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               </div>
 
               <div>
-                <div className="mb-1 text-[11px] font-bold text-[#4E4740]">背面手写日记</div>
+                <div className="mb-1 text-[11px] font-bold text-[#D4D4DC]">背面手写日记</div>
                 <textarea
                   rows={3}
                   value={backNote}
@@ -779,14 +771,14 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
                 ))}
               </div>
 
-              <div className="space-y-2 border-t border-[#DDD6C8] pt-3">
-                <label className="flex items-center justify-between text-xs font-medium text-[#4E4740]">
+              <div className="space-y-2 border-t border-[#2B2B34] pt-3">
+                <label className="flex items-center justify-between text-xs font-medium text-[#D4D4DC]">
                   <span>朱砂日期邮戳</span>
                   <input
                     type="checkbox"
                     checked={showStamp}
                     onChange={(e) => setShowStamp(e.target.checked)}
-                    className="accent-[#2A2A2E]"
+                    className="accent-[#F2B8C6]"
                   />
                 </label>
                 {showStamp && (
@@ -808,9 +800,9 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
           )}
 
           {/* Real Sticker Decoration Strip (works on BOTH Front & Back!) */}
-          <div className="space-y-2 border-t border-[#DDD6C8] pt-3">
+          <div className="space-y-2 border-t border-[#2B2B34] pt-3">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E4740]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D4D4DC]">
                 <Sticker className="h-3.5 w-3.5" />
                 给{flipped ? '背面' : '正面'}贴装饰（可拖拽）
               </span>
@@ -829,7 +821,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               )}
             </div>
 
-            <div className="sticker-sheet-bg no-scrollbar flex items-center gap-2 overflow-x-auto rounded-xl border-[1.5px] border-[#2A2A2E] p-2">
+            <div className="sticker-sheet-bg no-scrollbar flex items-center gap-2 overflow-x-auto rounded-xl border-[1.5px] border-[#32323C] p-2">
               {CURATED_CARD_STICKERS.map((st) => (
                 <button
                   key={st.id}
@@ -846,7 +838,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
             {activePin && (
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div>
-                  <div className="mb-0.5 flex justify-between text-[10px] text-[#5A534B]">
+                  <div className="mb-0.5 flex justify-between text-[10px] text-[#9E9EA8]">
                     <span>贴纸大小</span>
                     <span className="font-mono-tech">{Math.round(activePin.scale * 100)}%</span>
                   </div>
@@ -866,7 +858,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
                   />
                 </div>
                 <div>
-                  <div className="mb-0.5 flex justify-between text-[10px] text-[#5A534B]">
+                  <div className="mb-0.5 flex justify-between text-[10px] text-[#9E9EA8]">
                     <span>旋转</span>
                     <span className="font-mono-tech">{activePin.rotation}°</span>
                   </div>
@@ -889,7 +881,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 border-t border-[#DDD6C8] pt-3">
+          <div className="grid grid-cols-2 gap-1.5 border-t border-[#2B2B34] pt-3">
             <button
               type="button"
               onClick={() => handleExport('front')}

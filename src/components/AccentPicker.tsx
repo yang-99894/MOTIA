@@ -4,9 +4,6 @@ import { Check } from 'lucide-react'
 import { ACCENT_PRESETS, loadAccent, saveAccent } from '../utils/accentTheme'
 import { SPRING_SNAPPY } from '../utils/motion'
 
-const dotBg = (color: string) =>
-  `radial-gradient(rgba(255,255,255,0.85) 1px, transparent 1.3px) 0 0 / 6px 6px, ${color}`
-
 export const AccentPicker: React.FC = () => {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState(() => loadAccent().color)
@@ -33,13 +30,14 @@ export const AccentPicker: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title="换个心情色"
-        className="key flex h-8 w-8 items-center justify-center"
+        title="切换工作台主题点缀色"
+        className="key inline-flex h-8 items-center gap-1.5 px-2.5 text-xs"
       >
         <span
-          className="h-3.5 w-3.5 rounded-full border-[1.5px] border-[#2A2A2E]"
-          style={{ background: current }}
+          className="h-3 w-3 rounded-full border border-black/30"
+          style={{ backgroundColor: current }}
         />
+        <span className="hidden sm:inline">主题色</span>
       </button>
 
       <AnimatePresence>
@@ -49,65 +47,55 @@ export const AccentPicker: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={SPRING_SNAPPY}
-            className="floating-studio-panel absolute right-0 top-10 z-50 w-[244px] overflow-hidden"
+            className="floating-studio-panel absolute right-0 top-10 z-50 w-[236px] p-3.5"
           >
-            <div className="win-bar">
-              <span>♥ color.exe</span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="win-dot text-[9px] leading-none"
-                aria-label="关闭"
-              >
-                ×
-              </button>
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[#EAE8E3]">暗房点缀色</span>
+              <span className="font-mono-tech text-[10px] text-[#7E7E8A]">ACCENT</span>
             </div>
-            <div className="p-3">
-              <div className="mb-2.5 text-[11px] font-bold text-[#5A534B]">换个心情色</div>
-              <div className="grid grid-cols-4 gap-x-2 gap-y-2.5">
-                {ACCENT_PRESETS.map((p) => {
-                  const on = p.color.toLowerCase() === current.toLowerCase()
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => pick(p.color, p.ink)}
-                      className="flex flex-col items-center gap-1"
+            <div className="grid grid-cols-4 gap-2">
+              {ACCENT_PRESETS.map((p) => {
+                const on = p.color.toLowerCase() === current.toLowerCase()
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => pick(p.color, p.ink)}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                        on
+                          ? 'border-white ring-1 ring-white/50'
+                          : 'border-white/15 hover:border-white/35'
+                      }`}
+                      style={{ backgroundColor: p.color }}
                     >
-                      <span
-                        className="flex h-9 w-9 items-center justify-center rounded-[10px] border-[1.5px] border-[#2A2A2E] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.9),0_2px_0_#2A2A2E] transition active:translate-y-0.5"
-                        style={{
-                          background: dotBg(p.color),
-                          outline: on ? '2.5px solid #2A2A2E' : 'none',
-                          outlineOffset: 2,
-                        }}
-                      >
-                        {on && <Check className="h-4 w-4" style={{ color: p.ink }} />}
-                      </span>
-                      <span className="text-[10px] text-[#7A7268]">{p.label}</span>
-                    </button>
-                  )
-                })}
-                <label className="flex cursor-pointer flex-col items-center gap-1">
-                  <span
-                    className="flex h-9 w-9 items-center justify-center rounded-[10px] border-[1.5px] border-[#2A2A2E] shadow-[0_2px_0_#2A2A2E]"
-                    style={{
-                      background: isPreset
-                        ? 'conic-gradient(#F5B7C6,#F6DE8D,#B9E0C8,#B7D3F2,#CDBDF0,#F5B7C6)'
-                        : dotBg(current),
-                      outline: !isPreset ? '2.5px solid #2A2A2E' : 'none',
-                      outlineOffset: 2,
-                    }}
-                  />
-                  <span className="text-[10px] text-[#7A7268]">自定义</span>
-                  <input
-                    type="color"
-                    value={current}
-                    onChange={(e) => pick(e.target.value)}
-                    className="sr-only"
-                  />
-                </label>
-              </div>
+                      {on && <Check className="h-3.5 w-3.5" style={{ color: p.ink }} />}
+                    </span>
+                    <span className="text-[10px] text-[#9A9AA6]">{p.label}</span>
+                  </button>
+                )
+              })}
+              <label className="flex cursor-pointer flex-col items-center gap-1">
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                    !isPreset ? 'border-white ring-1 ring-white/50' : 'border-white/15'
+                  }`}
+                  style={{
+                    background: isPreset
+                      ? 'conic-gradient(#F2B8C6,#E6C885,#9AD6BE,#9EC5EC,#C4B3EE,#F2B8C6)'
+                      : current,
+                  }}
+                />
+                <span className="text-[10px] text-[#9A9AA6]">自定义</span>
+                <input
+                  type="color"
+                  value={current}
+                  onChange={(e) => pick(e.target.value)}
+                  className="sr-only"
+                />
+              </label>
             </div>
           </motion.div>
         )}

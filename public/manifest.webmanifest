@@ -1,13 +1,13 @@
 {
-  "name": "MOTIA CREATIVE · 莫提亚数字拼贴空间",
+  "name": "MOTIA CREATIVE · 莫提亚数字拼贴暗房",
   "short_name": "MOTIA",
   "description": "免会员、无水印的一站式数字手帐拼贴、压花吧唧徽章与双面小卡创意工作室",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F2EFE7",
-  "theme_color": "#F2EFE7",
+  "background_color": "#121214",
+  "theme_color": "#17171A",
   "icons": [
     {
       "src": "pwa-192.png",

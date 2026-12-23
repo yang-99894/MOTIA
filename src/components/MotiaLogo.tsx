@@ -23,20 +23,20 @@ export const MotiaLogo: React.FC<MotiaLogoProps> = ({ compact = false, className
         {/* Signature twin-arch geometric M */}
         <path
           d="M5 31 C7 18, 10 9, 13 6 C18 9, 23 17, 26 25 C29 17, 34 9, 39 6 C42 9, 45 18, 47 31"
-          stroke="#292A27"
+          stroke="currentColor"
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           d="M6 30 C13 18, 20 15, 26 15 C32 15, 39 18, 46 30"
-          stroke="#292A27"
+          stroke="currentColor"
           strokeWidth="2.6"
           strokeLinecap="round"
         />
         <path
           d="M21 15 L26 26 L31 15"
-          stroke="#292A27"
+          stroke="currentColor"
           strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -44,23 +44,23 @@ export const MotiaLogo: React.FC<MotiaLogoProps> = ({ compact = false, className
         />
 
         {/* Geometric O */}
-        <circle cx="71" cy="18.5" r="12" stroke="#292A27" strokeWidth="2.6" />
+        <circle cx="71" cy="18.5" r="12" stroke="currentColor" strokeWidth="2.6" />
 
         {/* Geometric T */}
         <path
           d="M95 7 H119 M107 7 V30.5"
-          stroke="#292A27"
+          stroke="currentColor"
           strokeWidth="2.6"
           strokeLinecap="round"
         />
 
         {/* Geometric I */}
-        <path d="M132 7 V30.5" stroke="#292A27" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M132 7 V30.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
 
         {/* Geometric A */}
         <path
           d="M145 30.5 L157.5 7 L170 30.5 M149.5 22.5 H165.5"
-          stroke="#292A27"
+          stroke="currentColor"
           strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -72,7 +72,8 @@ export const MotiaLogo: React.FC<MotiaLogoProps> = ({ compact = false, className
             x="92"
             y="47"
             textAnchor="middle"
-            fill="#5C5A55"
+            fill="currentColor"
+            opacity="0.65"
             fontFamily="Inter, 'Space Grotesk', sans-serif"
             fontSize="9.5"
             fontWeight="500"

@@ -9,25 +9,20 @@
   --color-butter-yellow: #E8CD83;
   --color-powder-blue: #A9C9D0;
 
-  --color-desk: #F2EFE7;
-  --color-panel: #FAF8F3;
-  --color-surface: #FFFFFF;
-  --color-hairline: #E5E0D5;
-  --color-hairline-strong: #D5CEC0;
-  --color-ink: #292A27;
-  --color-ink-muted: #6C6B66;
-  --color-ink-faint: #98958E;
+  --color-desk: #121214;
+  --color-panel: #19191D;
+  --color-surface: #222228;
+  --color-hairline: #2A2A32;
+  --color-hairline-strong: #383842;
+  --color-ink: #F3F1EC;
+  --color-ink-muted: #9A9AA6;
+  --color-ink-faint: #6E6E7A;
 }
 
 :root {
   color-scheme: light;
-  /* Keycap system · user-switchable accent (set by utils/accentTheme.ts) */
-  --key-ink: #2A2A2E;
-  --key-cream: #EEE8DC;
-  --key-cream-deep: #E2DACB;
-  --accent: #F5B7C6;
-  --accent-ink: #8E2F45;
-  --key-dots: radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 1.3px) 0 0 / 6px 6px;
+  --accent: #F2B8C6;
+  --accent-ink: #261017;
   font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 
@@ -63,7 +58,7 @@ body {
   font-family: "Caveat", "Ma Shan Zheng", cursive;
 }
 
-/* MOTIA Soft Canvas sunlit desk with gentle window light */
+/* Landing Page sunlit paper desk (kept exclusively for Home editorial hero) */
 .sunlit-paper-desk {
   background-color: #F2EFE7;
   background-image:
@@ -72,179 +67,200 @@ body {
   background-size: 100% 100%, 22px 22px;
 }
 
-/* Outlined keycap-era studio panel (retro window body) */
-.floating-studio-panel {
-  background: #F7F4EE;
-  border: 1.5px solid var(--key-ink);
-  border-radius: 16px;
-  box-shadow:
-    0 3px 0 var(--key-ink),
-    0 14px 30px rgba(42, 42, 46, 0.1);
-}
-
 /* =========================================================
-   KEYCAP BUTTON SYSTEM (描边 + 点点纹理 + 实体底影)
-   Unlayered on purpose so it overrides Tailwind utilities.
+   DARKROOM PRO WORKSPACE SYSTEM (方案 B · 专业暗房)
    ========================================================= */
-.key,
-.key-chip,
-.key-tab.is-on,
-.seg-on {
-  --fill: var(--key-cream);
-  --txt: var(--key-ink);
-  border: 1.5px solid var(--key-ink) !important;
-  border-radius: 10px !important;
-  color: var(--txt) !important;
-  font-weight: 700;
-  background: var(--key-dots), var(--fill) !important;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2.5px 0 rgba(0, 0, 0, 0.1),
-    0 2px 0 var(--key-ink);
-  transition:
-    transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1),
-    box-shadow 0.14s ease,
-    background-color 0.14s ease;
-}
-.key:not(:disabled):hover,
-.key-chip:not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2.5px 0 rgba(0, 0, 0, 0.1),
-    0 3px 0 var(--key-ink);
-}
-.key:not(:disabled):active,
-.key-chip:not(:disabled):active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 3px rgba(0, 0, 0, 0.18),
-    0 0 0 var(--key-ink);
-}
-.key:disabled {
-  opacity: 0.4;
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9), 0 1px 0 var(--key-ink);
-}
-.key-accent,
-.key-chip.is-on,
-.seg-on {
-  --fill: var(--accent);
-  --txt: var(--accent-ink);
-}
-.key-ink {
-  --fill: #2E2E33;
-  --txt: #FAF8F3;
-  background: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.3px) 0 0 / 6px 6px, #2E2E33 !important;
-}
-.key-deep {
-  --fill: var(--key-cream-deep);
+.darkroom-shell {
+  color-scheme: dark;
+  background-color: #121214;
+  color: #F3F1EC;
 }
 
-/* Small inactive chip: flatter, still outlined */
-.key-chip {
+.darkroom-desk {
+  background-color: #121214;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.046) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: #F3F1EC;
+}
+
+/* Matte charcoal studio container */
+.floating-studio-panel {
+  background: #19191D;
+  border: 1px solid #2A2A32;
+  border-radius: 16px;
+  color: #F3F1EC;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Camera-grade brushed graphite tactile buttons */
+.key {
+  border: 1px solid #34343E !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #2A2A31 0%, #202026 100%) !important;
+  color: #EAE8E3 !important;
   font-weight: 600;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
-    0 1.5px 0 var(--key-ink);
+    inset 0 1px 0 rgba(255, 255, 255, 0.085),
+    0 2px 5px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.12s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.key:not(:disabled):hover {
+  border-color: #484856 !important;
+  background: linear-gradient(180deg, #31313A 0%, #25252C 100%) !important;
+}
+.key:not(:disabled):active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.key:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+/* Single Primary CTA Accent Button (soft satin sheen, user-switchable color) */
+.key-accent {
+  border: 1px solid var(--accent) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, #ffffff) 0%,
+    var(--accent) 100%
+  ) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.key-accent:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--accent) 80%, #ffffff) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 80%, #ffffff) 0%,
+    color-mix(in srgb, var(--accent) 94%, #ffffff) 100%
+  ) !important;
+}
+
+/* Tinted subtle warm secondary action chip */
+.key-tinted {
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, #2A2A32) !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--accent) 14%, #202026) !important;
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+.key-tinted:hover {
+  border-color: color-mix(in srgb, var(--accent) 62%, #2A2A32) !important;
+  background: color-mix(in srgb, var(--accent) 20%, #24242B) !important;
+}
+
+.key-ink {
+  border-color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 18%, #23232A) !important;
+  color: var(--accent) !important;
+}
+
+/* Quiet Filter / Option Chips */
+.key-chip {
+  border: 1px solid #2D2D36 !important;
+  border-radius: 7px !important;
+  background: #222228 !important;
+  color: #9A9AA6 !important;
+  font-weight: 500;
+  transition: all 0.14s ease;
+}
+.key-chip:hover {
+  border-color: #3E3E4A !important;
+  color: #ECEAE4 !important;
 }
 .key-chip.is-on {
-  font-weight: 800;
+  border-color: var(--accent) !important;
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-/* Text-only tab; active becomes a keycap */
+/* Navigation & Rail Tool Tabs */
 .key-tab {
-  border: 1.5px solid transparent;
-  border-radius: 10px;
-  color: #7A7268;
-  font-weight: 700;
-  transition: color 0.14s ease;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #7E7E8A;
+  font-weight: 500;
+  transition: all 0.14s ease;
 }
 .key-tab:hover {
-  color: var(--key-ink);
+  color: #EAE8E3;
+  background: rgba(255, 255, 255, 0.03);
 }
 .key-tab.is-on {
-  --fill: var(--key-cream-deep);
+  border-color: #383843 !important;
+  background: #26262E !important;
+  color: #F5F2EB !important;
+  font-weight: 600;
   box-shadow:
-    inset 0 1.5px 0 #fff,
-    0 1.5px 0 var(--key-ink);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
-/* Recessed segmented track */
+/* Recessed Segmented Control */
 .seg-track {
-  background: #E4DED3 !important;
-  border: 1.5px solid #CFC6B6 !important;
-  border-radius: 12px !important;
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.08);
+  background: #131316 !important;
+  border: 1px solid #282830 !important;
+  border-radius: 10px !important;
 }
 .seg-track > * {
-  border-radius: 9px !important;
+  border-radius: 7px !important;
 }
 .seg-on {
-  border-radius: 9px !important;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
-    0 1.5px 0 var(--key-ink);
+  background: #282830 !important;
+  border: 1px solid #3B3B46 !important;
+  border-radius: 7px !important;
+  color: #F5F2EB !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Recessed input field */
+/* Darkroom Input Field */
 .key-field {
-  background: #FFFDF9;
-  border: 1.5px solid var(--key-ink);
-  border-radius: 9px;
-  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.06);
+  background: #141418 !important;
+  border: 1px solid #2D2D36 !important;
+  border-radius: 8px !important;
+  color: #F3F1EC !important;
+}
+.key-field:focus,
+.key-field:focus-within {
+  border-color: var(--accent) !important;
 }
 
-/* Retro .exe window chrome */
-.win-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 32px;
-  padding: 0 10px;
-  border-bottom: 1.5px solid var(--key-ink);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%),
-    var(--accent);
-  color: var(--accent-ink);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 800;
-}
-.win-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 999px;
-  border: 1.5px solid var(--key-ink);
-  background: #F3EEE6;
-  color: var(--key-ink);
-  box-shadow: inset 0 1px 0 #fff;
-}
-
-/* Dark square toast */
-.key-toast {
-  border-radius: 8px;
-  background: #2A2A2E;
-  color: #FAF8F3;
-}
-
-/* Translucent sticker sheet backing */
+/* Neutral Slate Sticker Tile Backing (shows both white lace & dark cameras cleanly) */
 .sticker-sheet-bg {
-  background-color: #FAF8F3;
-  background-image: radial-gradient(#DFD9CC 1px, transparent 1px);
+  background-color: #232329;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
   background-size: 14px 14px;
 }
 
-/* Keycap range slider: outlined track + square cap thumb */
+/* Toast Notification */
+.key-toast {
+  border-radius: 9px;
+  border: 1px solid #363640;
+  background: rgba(24, 24, 28, 0.96);
+  color: #F5F2EB;
+  backdrop-filter: blur(10px);
+}
+
+/* Precision Camera Range Slider */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 8px;
-  border-radius: 6px;
-  border: 1.5px solid var(--key-ink);
-  background: #FFFDF9;
+  height: 4px;
+  border-radius: 999px;
+  background: #2D2D36;
   outline: none;
 }
 
@@ -252,26 +268,25 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
-  height: 22px;
-  border-radius: 5px;
-  border: 1.5px solid var(--key-ink);
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid #18181C;
   background: var(--accent);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 1.5px 0 var(--key-ink);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
   cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition: transform 0.14s ease;
 }
 
-input[type="range"].studio-slider::-webkit-slider-thumb:active {
-  transform: translateY(1px) scaleY(0.94);
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
 }
 
 input[type="range"].studio-slider::-moz-range-thumb {
-  width: 12px;
-  height: 20px;
-  border-radius: 5px;
-  border: 1.5px solid var(--key-ink);
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid #18181C;
   background: var(--accent);
-  box-shadow: 0 1.5px 0 var(--key-ink);
   cursor: pointer;
 }
 
@@ -290,7 +305,7 @@ input[type="range"].studio-slider::-moz-range-thumb {
   transform: rotateY(180deg);
 }
 
-/* Hide scrollbars cleanly for horizontal pill & dock strips */
+/* Hide scrollbars cleanly for horizontal strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -299,7 +314,7 @@ input[type="range"].studio-slider::-moz-range-thumb {
   scrollbar-width: none;
 }
 
-/* Subtle custom scrollbars */
+/* Subtle darkroom scrollbars */
 .studio-scroll::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -308,6 +323,6 @@ input[type="range"].studio-slider::-moz-range-thumb {
   background: transparent;
 }
 .studio-scroll::-webkit-scrollbar-thumb {
-  background: #D8D2C5;
+  background: #32323C;
   border-radius: 999px;
 }

@@ -656,7 +656,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
   ])
 
   return (
-    <div className="sunlit-paper-desk relative flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3.5">
+    <div className="darkroom-desk relative flex h-[calc(100dvh-54px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-4 lg:p-3.5">
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -673,7 +673,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
 
       {/* Preview Stage */}
       <main className="relative flex h-[45dvh] shrink-0 items-center justify-center p-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-8">
-        <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
+        <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#72727E] sm:flex">
           <span>{mode === 'badge' ? 'BAJI BADGE PRESS' : 'PUNCH PRESS STUDIO'}</span>
           <span>·</span>
           <span>
@@ -697,14 +697,14 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               className={`max-h-[39dvh] max-w-full lg:max-h-[68vh] ${
                 mode === 'badge'
                   ? 'bg-transparent'
-                  : 'bg-[#FDFCF9] shadow-[0_1px_2px_rgba(30,27,24,0.08),0_22px_50px_rgba(30,27,24,0.16)]'
+                  : 'bg-[#212127] shadow-[0_1px_2px_rgba(30,27,24,0.08),0_22px_50px_rgba(30,27,24,0.16)]'
               }`}
             />
           </motion.div>
         ) : (
-          <label className="floating-studio-panel flex h-56 w-76 cursor-pointer flex-col items-center justify-center gap-2.5 p-6 text-center transition hover:-translate-y-0.5">
-            <div className="font-editorial text-2xl text-[#1E1B18] italic">Drop a photo :D</div>
-            <span className="text-xs text-[#6E675E]">
+          <label className="floating-studio-panel flex h-56 w-76 cursor-pointer flex-col items-center justify-center gap-2.5 p-6 text-center transition hover:border-[var(--accent)]">
+            <div className="font-editorial text-2xl text-[#F5F2EB] italic">Drop a photo :D</div>
+            <span className="text-xs text-[#9A9AA6]">
               上传照片，制作压花打孔画报或立体吧唧徽章
             </span>
             <span className="key key-accent mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs">
@@ -716,17 +716,9 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
         )}
       </main>
 
-      {/* Retro .exe Control Window */}
+      {/* Darkroom Control Panel */}
       <aside className="floating-studio-panel flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-b-none! pb-[env(safe-area-inset-bottom)] lg:w-[332px] lg:flex-none lg:rounded-[16px]! lg:pb-0">
-        <div className="win-bar shrink-0">
-          <span>♥ {mode === 'badge' ? 'badge.exe' : 'punch.exe'}</span>
-          <span className="flex items-center gap-1">
-            <span className="win-dot text-[9px] leading-none">–</span>
-            <span className="win-dot text-[8px] leading-none">□</span>
-          </span>
-        </div>
-
-        <div className="px-3.5 pt-3">
+        <div className="px-3.5 pt-3.5">
           <div className="seg-track flex items-center gap-1 p-1">
             {(
               [
@@ -740,7 +732,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                 type="button"
                 onClick={() => setActiveTab(id)}
                 className={`flex-1 py-1.5 text-[11px] font-bold transition ${
-                  activeTab === id ? 'seg-on' : 'text-[#6E675F]'
+                  activeTab === id ? 'seg-on' : 'text-[#9A9AA6]'
                 }`}
               >
                 {label}
@@ -753,7 +745,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
           {activeTab === 'layout' && (
             <>
               <div>
-                <div className="mb-2 text-[11px] font-bold text-[#4E4740]">选择玩法模式</div>
+                <div className="mb-2 text-[11px] font-bold text-[#D4D4DC]">选择玩法模式</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {(
                     [
@@ -777,7 +769,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
 
               {mode === 'badge' ? (
                 <div>
-                  <div className="mb-2 text-[11px] font-bold text-[#4E4740]">吧唧异形轮廓</div>
+                  <div className="mb-2 text-[11px] font-bold text-[#D4D4DC]">吧唧异形轮廓</div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
@@ -803,7 +795,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               ) : (
                 <>
                   <div>
-                    <div className="mb-2 text-[11px] font-bold text-[#4E4740]">画布比例</div>
+                    <div className="mb-2 text-[11px] font-bold text-[#D4D4DC]">画布比例</div>
                     <div className="grid grid-cols-4 gap-1.5">
                       {(['4:3', '3:2', '1:1', '3:4'] as PunchRatio[]).map((r) => (
                         <button
@@ -821,7 +813,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                   </div>
 
                   <div>
-                    <div className="mb-2 text-[11px] font-bold text-[#4E4740]">色纸方位</div>
+                    <div className="mb-2 text-[11px] font-bold text-[#D4D4DC]">色纸方位</div>
                     <div className="grid grid-cols-4 gap-1.5">
                       {(
                         [
@@ -846,7 +838,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                   </div>
 
                   <div>
-                    <div className="mb-1.5 flex justify-between text-[11px] font-bold text-[#4E4740]">
+                    <div className="mb-1.5 flex justify-between text-[11px] font-bold text-[#D4D4DC]">
                       <span>色块占比</span>
                       <span className="font-mono-tech">{blockRatio}%</span>
                     </div>
@@ -867,7 +859,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
           {activeTab === 'color' && (
             <>
               <div>
-                <div className="mb-2 text-[11px] font-bold text-[#4E4740]">
+                <div className="mb-2 text-[11px] font-bold text-[#D4D4DC]">
                   {mode === 'badge' ? '徽章包边色卡' : '压花色纸色卡'}
                 </div>
                 <div className="grid grid-cols-4 gap-2">
@@ -881,7 +873,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                       }`}
                     >
                       <span
-                        className="h-6 w-full rounded-[6px] border border-[#2A2A2E]/40"
+                        className="h-6 w-full rounded-[6px] border border-[#32323C]/40"
                         style={{ backgroundColor: c.hex }}
                       />
                       <span className="text-[10px]">{c.name.slice(0, 2)}</span>
@@ -891,7 +883,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               </div>
 
               <div className="key-field flex items-center justify-between px-3 py-2">
-                <span className="text-xs font-bold text-[#4E4740]">自由取色</span>
+                <span className="text-xs font-bold text-[#D4D4DC]">自由取色</span>
                 <input
                   type="color"
                   value={blockColor}
@@ -901,23 +893,23 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               </div>
 
               {mode !== 'badge' && (
-                <div className="space-y-2.5 border-t border-[#DDD6C8] pt-3">
-                  <label className="flex items-center justify-between text-xs font-medium text-[#4E4740]">
+                <div className="space-y-2.5 border-t border-[#2B2B34] pt-3">
+                  <label className="flex items-center justify-between text-xs font-medium text-[#D4D4DC]">
                     <span>真实冲压立体切口阴影</span>
                     <input
                       type="checkbox"
                       checked={embossShadow}
                       onChange={(e) => setEmbossShadow(e.target.checked)}
-                      className="accent-[#2A2A2E]"
+                      className="accent-[#F2B8C6]"
                     />
                   </label>
-                  <label className="flex items-center justify-between text-xs font-medium text-[#4E4740]">
+                  <label className="flex items-center justify-between text-xs font-medium text-[#D4D4DC]">
                     <span>照片侧使用马卡龙糖果彩点</span>
                     <input
                       type="checkbox"
                       checked={multiColorDots}
                       onChange={(e) => setMultiColorDots(e.target.checked)}
-                      className="accent-[#2A2A2E]"
+                      className="accent-[#F2B8C6]"
                     />
                   </label>
                 </div>
@@ -928,7 +920,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
           {activeTab === 'dots' && mode === 'badge' && (
             <div className="space-y-3.5">
               <div>
-                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">吧唧贴字标语</div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#D4D4DC]">吧唧贴字标语</div>
                 <input
                   value={badgeCaption}
                   onChange={(e) => setBadgeCaption(e.target.value)}
@@ -937,23 +929,23 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                 />
               </div>
 
-              <label className="flex items-center justify-between text-xs font-medium text-[#4E4740]">
+              <label className="flex items-center justify-between text-xs font-medium text-[#D4D4DC]">
                 <span>细闪星尘镭射膜（Glitter）</span>
                 <input
                   type="checkbox"
                   checked={badgeGlitter}
                   onChange={(e) => setBadgeGlitter(e.target.checked)}
-                  className="accent-[#2A2A2E]"
+                  className="accent-[#F2B8C6]"
                 />
               </label>
 
-              <label className="flex items-center justify-between text-xs font-medium text-[#4E4740]">
+              <label className="flex items-center justify-between text-xs font-medium text-[#D4D4DC]">
                 <span>波点包边衬圈</span>
                 <input
                   type="checkbox"
                   checked={badgeRimDots}
                   onChange={(e) => setBadgeRimDots(e.target.checked)}
-                  className="accent-[#2A2A2E]"
+                  className="accent-[#F2B8C6]"
                 />
               </label>
 
@@ -973,7 +965,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
           {activeTab === 'dots' && mode !== 'badge' && (
             <>
               <div>
-                <div className="mb-2 text-[11px] font-bold text-[#4E4740]">打孔刀模形状</div>
+                <div className="mb-2 text-[11px] font-bold text-[#D4D4DC]">打孔刀模形状</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {(
                     [
@@ -999,7 +991,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               </div>
 
               <div>
-                <div className="mb-1 flex justify-between text-[11px] font-bold text-[#4E4740]">
+                <div className="mb-1 flex justify-between text-[11px] font-bold text-[#D4D4DC]">
                   <span>孔洞大小</span>
                   <span className="font-mono-tech">{dotSize}</span>
                 </div>
@@ -1014,7 +1006,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               </div>
 
               <div>
-                <div className="mb-1 flex justify-between text-[11px] font-bold text-[#4E4740]">
+                <div className="mb-1 flex justify-between text-[11px] font-bold text-[#D4D4DC]">
                   <span>大小错落感</span>
                   <span className="font-mono-tech">{sizeVariance}</span>
                 </div>
@@ -1029,7 +1021,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
               </div>
 
               <div>
-                <div className="mb-1 flex justify-between text-[11px] font-bold text-[#4E4740]">
+                <div className="mb-1 flex justify-between text-[11px] font-bold text-[#D4D4DC]">
                   <span>打孔数量</span>
                   <span className="font-mono-tech">{dotCount}</span>
                 </div>
@@ -1043,7 +1035,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                 />
               </div>
 
-              <div className="flex items-center gap-2 border-t border-[#DDD6C8] pt-3">
+              <div className="flex items-center gap-2 border-t border-[#2B2B34] pt-3">
                 <div className="seg-track flex flex-1 p-1">
                   {(
                     [
@@ -1057,7 +1049,7 @@ export const PunchStudio: React.FC<PunchStudioProps> = ({ onRegisterHeaderAction
                       type="button"
                       onClick={() => setDistribution(id)}
                       className={`flex-1 py-1 text-[11px] font-bold ${
-                        distribution === id ? 'seg-on' : 'text-[#6C655D]'
+                        distribution === id ? 'seg-on' : 'text-[#9A9AA6]'
                       }`}
                     >
                       {label}

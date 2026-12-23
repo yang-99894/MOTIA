@@ -97,7 +97,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
   return (
     <div className="space-y-3.5">
       {/* 4-Tab Pill Header: 自定义 | 纯色 | 渐变色 | 材质 */}
-      <div className="flex items-center gap-1 seg-track rounded-full border border-[#E5E0D5] bg-[#F2EFE7] p-1">
+      <div className="seg-track flex items-center gap-1 p-1">
         {(
           [
             ['custom', '自定义'],
@@ -110,14 +110,13 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
           return (
             <button
               key={id}
+              type="button"
               onClick={() => {
                 setTab(id)
                 setEditingCustomGradient(false)
               }}
-              className={`flex-1 whitespace-nowrap rounded-full py-1.5 text-[11px] font-medium transition ${
-                active
-                  ? 'seg-on'
-                  : 'text-[#6C6B66] hover:text-[#292A27]'
+              className={`flex-1 whitespace-nowrap py-1.5 text-[11px] font-medium transition ${
+                active ? 'seg-on' : 'text-[#8E8E9A] hover:text-[#EAE8E3]'
               }`}
             >
               {label}
@@ -131,10 +130,10 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
          ========================================================= */}
       {tab === 'custom' && (
         <div className="space-y-3.5">
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C7BFB0] bg-[#FDFCF9] px-3 py-6 text-center transition hover:border-[#292A27]">
-            <ImagePlus className="h-5 w-5 text-[#292A27]" />
-            <span className="text-xs font-medium text-[#292A27]">上传自定义背景图片</span>
-            <span className="font-mono-tech text-[10px] text-[#8E8A82]">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#363642] bg-[#202026] px-3 py-6 text-center transition hover:border-[var(--accent)]">
+            <ImagePlus className="h-5 w-5 text-[#EAE8E3]" />
+            <span className="text-xs font-medium text-[#EAE8E3]">上传自定义背景图片</span>
+            <span className="font-mono-tech text-[10px] text-[#8E8E9A]">
               JPG / PNG / WEBP · 自动铺满画布
             </span>
             <input
@@ -146,26 +145,28 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
           </label>
 
           {value.customImageUrl && (
-            <div className="space-y-3 rounded-2xl border border-[#E5E0D5] bg-[#FDFCF9] p-3">
+            <div className="space-y-3 rounded-xl border border-[#2E2E37] bg-[#202026] p-3">
               <div className="flex items-center gap-3">
                 <img
                   src={value.customImageUrl}
                   alt="自定义底图"
-                  className="h-14 w-14 rounded-xl border border-black/10 object-cover"
+                  className="h-14 w-14 rounded-lg border border-white/10 object-cover"
                   style={{ filter: value.customBlur ? `blur(${Math.min(6, value.customBlur / 4)}px)` : undefined }}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-[#292A27]">当前自定义背景</div>
+                  <div className="text-xs font-semibold text-[#EAE8E3]">当前自定义背景</div>
                   <button
+                    type="button"
                     onClick={() =>
                       onChange({ ...value, mode: 'custom', customImageUrl: value.customImageUrl })
                     }
-                    className="mt-0.5 text-[10px] text-[#5B82C4] hover:underline"
+                    className="mt-0.5 text-[10px] text-[var(--accent)] hover:underline"
                   >
                     应用到画布
                   </button>
                 </div>
                 <button
+                  type="button"
                   onClick={() =>
                     onChange({
                       mode: 'solid',
@@ -175,14 +176,14 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                     })
                   }
                   title="移除背景图"
-                  className="rounded-full p-1.5 text-[#C85A4B] hover:bg-[#F7E5E2]"
+                  className="rounded-md p-1.5 text-[#E57373] hover:bg-white/5"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
 
               <div>
-                <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                <div className="mb-1 flex justify-between text-[11px] text-[#9A9AA6]">
                   <span>背景模糊度（氛围虚化）</span>
                   <span className="font-mono-tech">{value.customBlur || 0}px</span>
                 </div>
@@ -213,23 +214,24 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
         <div className="space-y-4">
           {/* 自定义方案 */}
           <div>
-            <div className="mb-2 text-[11px] font-semibold text-[#5A534B]">自定义方案</div>
+            <div className="mb-2 text-[11px] font-semibold text-[#9A9AA6]">自定义方案</div>
             <div className="flex items-center gap-3">
               <button
+                type="button"
                 onClick={() =>
                   pickWithEyeDropper((hex) =>
                     onChange({ ...value, mode: 'solid', solidColor: hex })
                   )
                 }
                 title="吸管取色"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D8D2C5] bg-[#FDFCF9] text-[#292A27] shadow-2xs transition hover:border-[#292A27]"
+                className="key flex h-10 w-10 items-center justify-center"
               >
                 <Pipette className="h-4 w-4" />
               </button>
 
               <label
                 title="色盘自定义取色"
-                className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-black/10 shadow-2xs transition hover:scale-105"
+                className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 shadow-xs transition hover:scale-105"
                 style={{
                   background:
                     'conic-gradient(from 0deg, #ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff3b30)',
@@ -246,7 +248,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                 />
               </label>
 
-              <span className="font-mono-tech text-[11px] uppercase text-[#7A7268]">
+              <span className="font-mono-tech text-[11px] uppercase text-[#9A9AA6]">
                 {currentSolid}
               </span>
             </div>
@@ -254,7 +256,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
 
           {/* 配色方案（6列圆形色卡） */}
           <div>
-            <div className="mb-2 text-[11px] font-semibold text-[#5A534B]">配色方案</div>
+            <div className="mb-2 text-[11px] font-semibold text-[#9A9AA6]">配色方案</div>
             <div className="grid grid-cols-6 gap-2.5">
               {SOLID_COLORS.map((c) => {
                 const active =
@@ -263,12 +265,13 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                 return (
                   <button
                     key={c.hex}
+                    type="button"
                     title={c.name}
                     onClick={() => onChange({ ...value, mode: 'solid', solidColor: c.hex })}
                     className={`aspect-square w-full rounded-full border transition ${
                       active
-                        ? 'scale-108 border-2 border-[#E2B53B] ring-2 ring-[#292A27]/15'
-                        : 'border-black/12 hover:scale-105'
+                        ? 'scale-108 border-2 border-[var(--accent)] ring-2 ring-white/15'
+                        : 'border-white/15 hover:scale-105'
                     }`}
                     style={{ backgroundColor: c.hex }}
                   />
@@ -291,7 +294,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                   setEditingCustomGradient(true)
                   onChange({ ...value, mode: 'gradient', gradient: currentGrad })
                 }}
-                className="key flex w-full items-center justify-between rounded-xl border border-[#DFD7C9] bg-[#FDFCF9] px-3 py-2 text-xs font-medium text-[#292A27] transition hover:border-[#292A27]"
+                className="key flex w-full items-center justify-between px-3 py-2 text-xs"
               >
                 <span className="inline-flex items-center gap-2">
                   <span
@@ -352,13 +355,14 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
               </div>
             </>
           ) : (
-            /* Custom Gradient Editor (Matching screenshots 6-9!) */
-            <div className="space-y-4 rounded-2xl border border-[#E5E0D5] bg-[#FDFCF9] p-3.5">
-              <div className="flex items-center justify-between border-b border-[#EAE2D6] pb-2">
-                <span className="text-xs font-semibold text-[#292A27]">自定义渐变色</span>
+            /* Custom Gradient Editor */
+            <div className="space-y-4 rounded-xl border border-[#2E2E37] bg-[#202026] p-3.5">
+              <div className="flex items-center justify-between border-b border-[#2C2C35] pb-2">
+                <span className="text-xs font-semibold text-[#EAE8E3]">自定义渐变色</span>
                 <button
+                  type="button"
                   onClick={() => setEditingCustomGradient(false)}
-                  className="rounded-full bg-[#F2EFE7] px-2.5 py-0.5 text-[11px] font-medium text-[#292A27]"
+                  className="key px-2.5 py-0.5 text-[11px]"
                 >
                   返回预设
                 </button>
@@ -366,7 +370,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
 
               {/* 颜色组合 + 一键互换 */}
               <div>
-                <div className="mb-2 text-[11px] font-medium text-[#5A534B]">颜色组合</div>
+                <div className="mb-2 text-[11px] font-medium text-[#9A9AA6]">颜色组合</div>
                 <div className="flex items-center gap-2">
                   <label
                     className="relative flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border border-black/12 shadow-2xs"
@@ -400,7 +404,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                       })
                     }
                     title="互换两个颜色"
-                    className="shrink-0 rounded-full p-1.5 text-[#5A534B] transition hover:bg-[#F2EFE7] hover:text-[#292A27]"
+                    className="key shrink-0 p-1.5"
                   >
                     <ArrowLeftRight className="h-4 w-4" />
                   </button>
@@ -428,7 +432,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
 
               {/* 渐变方向（5种方向可视化选块） */}
               <div>
-                <div className="mb-2 text-[11px] font-medium text-[#5A534B]">渐变方向</div>
+                <div className="mb-2 text-[11px] font-medium text-[#9A9AA6]">渐变方向</div>
                 <div className="grid grid-cols-5 gap-2">
                   {DIRECTIONS.map((dir) => {
                     const active = currentGrad.direction === dir.id
@@ -461,7 +465,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
 
               {/* 渐变过渡滑块 */}
               <div>
-                <div className="mb-1.5 flex justify-between text-[11px] text-[#5A534B]">
+                <div className="mb-1.5 flex justify-between text-[11px] text-[#9A9AA6]">
                   <span>渐变过渡</span>
                   <span className="font-mono-tech">{currentGrad.transition}</span>
                 </div>
@@ -500,8 +504,8 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                 onClick={() => onChange({ ...value, mode: 'material', materialId: m.id })}
                 className={`group relative aspect-square w-full overflow-hidden rounded-xl border transition ${
                   active
-                    ? 'border-2 border-[#292A27] shadow-sm'
-                    : 'border-black/10 hover:scale-[1.03]'
+                    ? 'border-2 border-[var(--accent)] shadow-sm'
+                    : 'border-white/12 hover:scale-[1.03]'
                 }`}
               >
                 {thumb && (

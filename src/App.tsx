@@ -58,7 +58,13 @@ export const App: React.FC = () => {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#F4EFE6] text-[#24211E]">
+    <div
+      className={
+        route === 'home'
+          ? 'min-h-screen bg-[#F2EFE7] text-[#292A27]'
+          : 'darkroom-shell min-h-screen bg-[#121214] text-[#F3F1EC]'
+      }
+    >
       {route !== 'home' && (
         <StudioHeader
           route={route}

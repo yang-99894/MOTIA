@@ -492,21 +492,21 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="hidden w-36 border-b border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-[#292A27] outline-none transition focus:border-[#292A27] sm:block"
+          className="hidden w-36 border-b border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-[#EAE8E3] outline-none transition focus:border-[var(--accent)] sm:block"
           placeholder="项目名称"
         />
 
-        <span className="hidden items-center gap-1.5 font-mono-tech text-[10px] text-[#857C72] lg:inline-flex">
+        <span className="hidden items-center gap-1.5 font-mono-tech text-[10px] text-[#8E8E9A] lg:inline-flex">
           <span
             className={`h-1.5 w-1.5 rounded-full ${
               saveState === 'saving'
-                ? 'bg-[#E8CD83] animate-pulse'
+                ? 'bg-[#E6C885] animate-pulse'
                 : saveState === 'saved'
-                  ? 'bg-[#4E9A6F]'
-                  : 'bg-[#C9BFB0]'
+                  ? 'bg-[#56B881]'
+                  : 'bg-[#5E5E6A]'
             }`}
           />
-          {saveState === 'saving' ? '保存中' : saveState === 'saved' ? '已自动保存' : '本地草稿'}
+          {saveState === 'saving' ? '保存中' : saveState === 'saved' ? '已保存' : '本地草稿'}
         </span>
 
         <button
@@ -543,7 +543,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           className="key key-accent inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap px-3.5 text-xs"
         >
           <Download className="h-3.5 w-3.5" />
-          <span>{screens > 1 ? `切图(${screens}屏)` : '导出'}</span>
+          <span>{screens > 1 ? `切图导出(${screens}屏)` : '导出作品'}</span>
         </button>
       </div>
     )
@@ -1745,9 +1745,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'widgets') {
       return (
         <div className="space-y-3">
-          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+          <div className="flex items-baseline justify-between border-b border-[#2B2B34] pb-2">
             <span className="font-serif-sc text-sm font-bold">潮流小组件</span>
-            <span className="font-mono-tech text-[10px] text-[#8A8177]">EDITABLE</span>
+            <span className="font-mono-tech text-[10px] text-[#7E7E8A]">EDITABLE</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1">
             {(
@@ -1767,15 +1767,15 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 whileHover={JELLY_HOVER}
                 whileTap={JELLY_TAP}
                 onClick={() => handleAddWidget(kind)}
-                className="key flex w-full items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FDFCF9] p-2.5 text-left transition hover:border-[#292A27]"
+                className="key flex w-full items-center gap-3 rounded-xl border border-[#2B2B34] bg-[#212127] p-2.5 text-left transition hover:border-[#4A4A58]"
               >
                 <span
                   className="h-9 w-9 shrink-0 rounded-lg border border-black/10"
                   style={{ backgroundColor: swatch }}
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#292A27]">{label}</div>
-                  <div className="mt-0.5 text-[10px] text-[#8A8177]">{desc}</div>
+                  <div className="text-xs font-semibold text-[#F3F1EC]">{label}</div>
+                  <div className="mt-0.5 text-[10px] text-[#7E7E8A]">{desc}</div>
                 </div>
               </motion.button>
             ))}
@@ -1787,16 +1787,16 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'layout') {
       return (
         <div className="space-y-4">
-          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+          <div className="flex items-baseline justify-between border-b border-[#2B2B34] pb-2">
             <span className="font-serif-sc text-sm font-bold">拼贴布局</span>
-            <span className="font-mono-tech text-[10px] text-[#8A8177]">
+            <span className="font-mono-tech text-[10px] text-[#7E7E8A]">
               {screens}×{ratio}
             </span>
           </div>
           <div>
-            <div className="mb-2 flex justify-between text-[11px] font-medium text-[#5A534B]">
+            <div className="mb-2 flex justify-between text-[11px] font-medium text-[#9E9EA8]">
               <span>跨屏数量 (1~9 屏无缝连图)</span>
-              <span className="font-mono-tech text-[#292A27]">{screens} 屏</span>
+              <span className="font-mono-tech text-[#F3F1EC]">{screens} 屏</span>
             </div>
             <input
               type="range"
@@ -1808,7 +1808,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             />
           </div>
           <div>
-            <div className="mb-2 text-[11px] font-medium text-[#5A534B]">画布比例</div>
+            <div className="mb-2 text-[11px] font-medium text-[#9E9EA8]">画布比例</div>
             <div className="grid grid-cols-5 gap-1.5 md:grid-cols-3">
               {ASPECT_RATIOS.map((r) => (
                 <button
@@ -1827,13 +1827,13 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             </div>
           </div>
           <div>
-            <div className="mb-2 text-[11px] font-medium text-[#5A534B]">网格自动排布</div>
+            <div className="mb-2 text-[11px] font-medium text-[#9E9EA8]">网格自动排布</div>
             <div className="grid grid-cols-4 gap-1.5 md:grid-cols-2">
               {[1, 2, 3, 4].map((cols) => (
                 <button
                   key={cols}
                   onClick={() => applyGridLayout(cols)}
-                  className="key rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-xs text-[#3C3630] transition hover:border-[#292A27]"
+                  className="key rounded-lg border border-[#2B2B34] bg-[#212127] py-2 text-xs text-[#E4E2DC] transition hover:border-[#4A4A58]"
                 >
                   {cols} 列网格
                 </button>
@@ -1847,12 +1847,12 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'photo') {
       return (
         <div className="space-y-3">
-          <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
+          <div className="border-b border-[#2B2B34] pb-2 font-serif-sc text-sm font-bold">
             照片导入
           </div>
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#BFB5A4] bg-[#FDFCF9] px-3 py-6 text-center transition hover:border-[#292A27]">
-            <ImagePlus className="h-5 w-5 text-[#292A27]" />
-            <span className="text-xs font-medium text-[#292A27]">选择本地照片导入（支持多选）</span>
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#383844] bg-[#212127] px-3 py-6 text-center transition hover:border-[#4A4A58]">
+            <ImagePlus className="h-5 w-5 text-[#F3F1EC]" />
+            <span className="text-xs font-medium text-[#F3F1EC]">选择本地照片导入（支持多选）</span>
             <input
               type="file"
               accept="image/*"
@@ -1868,9 +1868,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'frame') {
       return (
         <div className="space-y-3">
-          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+          <div className="flex items-baseline justify-between border-b border-[#2B2B34] pb-2">
             <span className="font-serif-sc text-sm font-bold">真实材质相框</span>
-            <span className="font-mono-tech text-[10px] text-[#8A8177]">点框内 + 选图</span>
+            <span className="font-mono-tech text-[10px] text-[#7E7E8A]">点框内 + 选图</span>
           </div>
           <FramePanel
             hasSelectedFrame={selectedLayer?.type === 'frame'}
@@ -1897,9 +1897,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'text') {
       return (
         <div className="space-y-3">
-          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+          <div className="flex items-baseline justify-between border-b border-[#2B2B34] pb-2">
             <span className="font-serif-sc text-sm font-bold">花字 & 编辑排版</span>
-            <span className="font-mono-tech text-[10px] text-[#8A8177]">8 PRESETS</span>
+            <span className="font-mono-tech text-[10px] text-[#7E7E8A]">8 PRESETS</span>
           </div>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
             <button
@@ -1914,7 +1914,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 <span className="rotate-3 bg-[#BCE0F2] px-1 text-[#1A426E]">k</span>
                 <span className="-rotate-1 bg-[#F6DE8D] px-1 text-[#5E420C]">y</span>
               </div>
-              <div className="mt-1 text-[10px] text-[#6E675F]">手撕报纸拼贴字（支持中英文）</div>
+              <div className="mt-1 text-[10px] text-[#9A9AA6]">手撕报纸拼贴字（支持中英文）</div>
             </button>
 
             <button
@@ -1931,7 +1931,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               >
                 Lucky girl era ♥
               </div>
-              <div className="mt-0.5 text-[10px] text-[#6E675F]">甜酷双层果冻描边字</div>
+              <div className="mt-0.5 text-[10px] text-[#9A9AA6]">甜酷双层果冻描边字</div>
             </button>
 
             <button
@@ -1942,7 +1942,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               <span className="key-chip is-on inline-block px-2 py-0.5 text-[11px]">
                 今日份好心情 ✦
               </span>
-              <div className="mt-1 text-[10px] text-[#6E675F]">立体波点键帽贴标字</div>
+              <div className="mt-1 text-[10px] text-[#9A9AA6]">立体波点键帽贴标字</div>
             </button>
 
             <button
@@ -1953,7 +1953,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               <span className="inline-block rounded bg-[#1E1D20] px-2 py-0.5 font-serif-sc text-[11px] text-[#FAF8F3]">
                 把平凡拍成电影
               </span>
-              <div className="mt-1 text-[10px] text-[#6E675F]">复古电影胶片黑条字幕</div>
+              <div className="mt-1 text-[10px] text-[#9A9AA6]">复古电影胶片黑条字幕</div>
             </button>
 
             <button
@@ -1962,7 +1962,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               className="key p-2.5 text-left"
             >
               <div className="font-editorial text-xl leading-none">Editorial Title</div>
-              <div className="mt-1 text-[10px] text-[#6E675F]">杂志大号衬线标题</div>
+              <div className="mt-1 text-[10px] text-[#9A9AA6]">杂志大号衬线标题</div>
             </button>
 
             <button
@@ -1971,7 +1971,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               className="key p-2.5 text-left"
             >
               <div className="font-hand text-lg">手写日常记录 ✦</div>
-              <div className="mt-0.5 text-[10px] text-[#6E675F]">手帐白边手写体</div>
+              <div className="mt-0.5 text-[10px] text-[#9A9AA6]">手帐白边手写体</div>
             </button>
 
             <button
@@ -1982,7 +1982,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               <div className="font-mono-tech text-sm font-bold tracking-widest text-[#C85A4B]">
                 &apos;26 12 23
               </div>
-              <div className="mt-1 text-[10px] text-[#6E675F]">胶片日期时间戳</div>
+              <div className="mt-1 text-[10px] text-[#9A9AA6]">胶片日期时间戳</div>
             </button>
 
             <button
@@ -1990,10 +1990,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               onClick={() => handleAddTextPreset('tag')}
               className="key p-2.5 text-left"
             >
-              <span className="inline-block border border-[#292A27] bg-[#FAF8F3] px-2 py-0.5 text-[11px] font-bold">
+              <span className="inline-block rounded-xs bg-[#FAF8F3] px-2 py-0.5 text-[11px] font-bold text-[#22211E]">
                 DAILY PLOG
               </span>
-              <div className="mt-1 text-[10px] text-[#6E675F]">极简纸片标签</div>
+              <div className="mt-1 text-[10px] text-[#9A9AA6]">极简纸片标签</div>
             </button>
           </div>
         </div>
@@ -2025,7 +2025,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'doodle') {
       return (
         <div className="space-y-4">
-          <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
+          <div className="border-b border-[#2B2B34] pb-2 font-serif-sc text-sm font-bold">
             手绘涂鸦笔
           </div>
           <button
@@ -2047,7 +2047,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                   key={c}
                   onClick={() => setDoodleColor(c)}
                   className={`h-7 w-7 rounded-full border ${
-                    doodleColor === c ? 'scale-110 border-[#292A27] ring-1 ring-[#292A27]' : 'border-[#CFC7B8]'
+                    doodleColor === c ? 'scale-110 border-[#292A27] ring-1 ring-[#292A27]' : 'border-white/20'
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -2055,7 +2055,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             )}
           </div>
           <div>
-            <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+            <div className="mb-1 flex justify-between text-[11px] text-[#9E9EA8]">
               <span>笔触粗细</span>
               <span className="font-mono-tech">{doodleWidth}px</span>
             </div>
@@ -2068,13 +2068,13 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               className="studio-slider w-full"
             />
           </div>
-          <label className="flex items-center justify-between text-xs text-[#4A433C]">
+          <label className="flex items-center justify-between text-xs text-[#D4D4DC]">
             <span>手帐虚线笔刷</span>
             <input
               type="checkbox"
               checked={doodleDashed}
               onChange={(e) => setDoodleDashed(e.target.checked)}
-              className="accent-[#292A27]"
+              className="accent-[#F2B8C6]"
             />
           </label>
         </div>
@@ -2084,13 +2084,13 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     // favorites
     return (
       <div className="space-y-3">
-        <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+        <div className="flex items-baseline justify-between border-b border-[#2B2B34] pb-2">
           <span className="font-serif-sc text-sm font-bold">素材收藏</span>
-          <span className="font-mono-tech text-[10px] text-[#8A8177]">
+          <span className="font-mono-tech text-[10px] text-[#7E7E8A]">
             {customStickers.length} 件
           </span>
         </div>
-        <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#BFB5A4] bg-[#FDFCF9] py-3 text-xs font-medium text-[#3C3630]">
+        <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#383844] bg-[#212127] py-3 text-xs font-medium text-[#E4E2DC]">
           <Upload className="h-3.5 w-3.5" />
           上传透明 PNG 贴纸
           <input
@@ -2101,7 +2101,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           />
         </label>
         {customStickers.length > 0 && (
-          <div className="sticker-sheet-bg grid grid-cols-4 gap-2 rounded-xl border border-[#DDD6C8] p-2 md:grid-cols-2">
+          <div className="sticker-sheet-bg grid grid-cols-4 gap-2 rounded-xl border border-[#2B2B34] p-2 md:grid-cols-2">
             {customStickers.map((st) => (
               <motion.button
                 key={st.id}
@@ -2122,12 +2122,12 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   // Shared Layer Stack Panel
   const renderLayersList = () => (
     <div className="space-y-2">
-      <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
+      <div className="flex items-center justify-between border-b border-[#2B2B34] pb-2">
         <span className="font-serif-sc text-sm font-bold">图层管理</span>
-        <span className="font-mono-tech text-[10px] text-[#8A8177]">{layers.length} 个图层</span>
+        <span className="font-mono-tech text-[10px] text-[#7E7E8A]">{layers.length} 个图层</span>
       </div>
       {layers.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#D6CEBF] bg-[#FDFCF9] py-6 text-center text-xs text-[#9A9186]">
+        <div className="rounded-xl border border-dashed border-[#34343F] bg-[#212127] py-6 text-center text-xs text-[#7E7E8A]">
           画布暂无图层
         </div>
       ) : (
@@ -2141,18 +2141,18 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               }}
               className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-xs transition ${
                 l.id === selectedId
-                  ? 'border-[#292A27] bg-[#F2EFE7]'
-                  : 'border-[#E5DEC9] bg-[#FDFCF9]'
+                  ? 'border-[var(--accent)] bg-[#292328]'
+                  : 'border-[#2B2B34] bg-[#212127]'
               }`}
             >
-              <span className="truncate font-medium text-[#292A27]">{l.name}</span>
+              <span className="truncate font-medium text-[#F3F1EC]">{l.name}</span>
               <div className="flex items-center gap-1">
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
                     moveLayerOrder(l.id, 1)
                   }}
-                  className="p-1 text-[#6C6B66]"
+                  className="p-1 text-[#9A9AA6]"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -2161,7 +2161,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                     e.stopPropagation()
                     moveLayerOrder(l.id, -1)
                   }}
-                  className="p-1 text-[#6C6B66]"
+                  className="p-1 text-[#9A9AA6]"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -2170,7 +2170,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                     e.stopPropagation()
                     updateLayer(l.id, { visible: !l.visible })
                   }}
-                  className="p-1 text-[#6C6B66]"
+                  className="p-1 text-[#9A9AA6]"
                 >
                   {l.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                 </button>
@@ -2196,12 +2196,12 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (!selectedLayer) {
       return (
         <div className="space-y-5">
-          <div className="border-b border-[#DDD6C8] pb-2.5">
-            <div className="font-mono-tech text-[9px] tracking-widest text-[#8A8177] uppercase">
+          <div className="border-b border-[#2B2B34] pb-2.5">
+            <div className="font-mono-tech text-[9px] tracking-widest text-[#7E7E8A] uppercase">
               DOCUMENT · 画布概览
             </div>
-            <div className="mt-1 font-serif-sc text-sm font-bold text-[#292A27]">{title}</div>
-            <div className="mt-0.5 font-mono-tech text-[11px] text-[#7D756B]">
+            <div className="mt-1 font-serif-sc text-sm font-bold text-[#F3F1EC]">{title}</div>
+            <div className="mt-0.5 font-mono-tech text-[11px] text-[#8E8E9A]">
               {logicalWidth} × {logicalHeight} px · {screens} 屏 ({ratio})
             </div>
           </div>
@@ -2210,10 +2210,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
           <div>
             <div className="mb-2 flex items-baseline justify-between">
-              <span className="text-[11px] font-semibold text-[#4E4740]">手边常用素材</span>
-              <span className="font-mono-tech text-[9px] text-[#8A8177]">CLICK TO DROP</span>
+              <span className="text-[11px] font-semibold text-[#D4D4DC]">手边常用素材</span>
+              <span className="font-mono-tech text-[9px] text-[#7E7E8A]">CLICK TO DROP</span>
             </div>
-            <div className="sticker-sheet-bg grid grid-cols-3 gap-1.5 rounded-xl border border-[#DDD6C8] p-2">
+            <div className="sticker-sheet-bg grid grid-cols-3 gap-1.5 rounded-xl border border-[#2B2B34] p-2">
               {OFFICIAL_STICKERS.slice(0, 6).map((st) => (
                 <motion.button
                   key={st.id}
@@ -2234,12 +2234,12 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     return (
       <div className="space-y-4">
         {/* Selected Layer Header */}
-        <div className="flex items-center justify-between border-b border-[#DDD6C8] pb-2">
+        <div className="flex items-center justify-between border-b border-[#2B2B34] pb-2">
           <div className="min-w-0">
-            <div className="font-mono-tech text-[9px] tracking-widest text-[#8A8177] uppercase">
+            <div className="font-mono-tech text-[9px] tracking-widest text-[#7E7E8A] uppercase">
               {selectedLayer.type} LAYER
             </div>
-            <div className="truncate text-xs font-semibold text-[#292A27]">
+            <div className="truncate text-xs font-semibold text-[#F3F1EC]">
               {selectedLayer.name}
             </div>
           </div>
@@ -2247,14 +2247,14 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             <button
               onClick={() => duplicateLayer(selectedLayer)}
               title="复制"
-              className="p-1.5 text-[#6C6B66] hover:text-[#292A27]"
+              className="p-1.5 text-[#9A9AA6] hover:text-[#F3F1EC]"
             >
               <Copy className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => updateLayer(selectedLayer.id, { locked: !selectedLayer.locked })}
               title="锁定"
-              className="p-1.5 text-[#6C6B66] hover:text-[#292A27]"
+              className="p-1.5 text-[#9A9AA6] hover:text-[#F3F1EC]"
             >
               {selectedLayer.locked ? (
                 <Lock className="h-3.5 w-3.5 text-[#C85A4B]" />
@@ -2284,16 +2284,16 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               ].map((field) => (
                 <label
                   key={field.key}
-                  className="key-field flex items-center justify-between rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1"
+                  className="key-field flex items-center justify-between rounded-lg border border-[#2B2B34] bg-[#212127] px-2 py-1"
                 >
-                  <span className="font-mono-tech text-[10px] text-[#92897E]">{field.label}</span>
+                  <span className="font-mono-tech text-[10px] text-[#7E7E8A]">{field.label}</span>
                   <input
                     type="number"
                     value={field.val}
                     onChange={(e) =>
                       updateLayer(selectedLayer.id, { [field.key]: Number(e.target.value) })
                     }
-                    className="w-11 bg-transparent text-right font-mono-tech text-[11px] text-[#292A27] outline-none"
+                    className="w-11 bg-transparent text-right font-mono-tech text-[11px] text-[#F3F1EC] outline-none"
                   />
                 </label>
               ))}
@@ -2301,7 +2301,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
             <div className="grid grid-cols-2 gap-3 pt-1 lg:grid-cols-1">
               <div>
-                <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                <div className="mb-1 flex justify-between text-[11px] text-[#9E9EA8]">
                   <span>旋转角度</span>
                   <span className="font-mono-tech">{selectedLayer.rotation}°</span>
                 </div>
@@ -2317,7 +2317,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 />
               </div>
               <div>
-                <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+                <div className="mb-1 flex justify-between text-[11px] text-[#9E9EA8]">
                   <span>透明度</span>
                   <span className="font-mono-tech">
                     {Math.round(selectedLayer.opacity * 100)}%
@@ -2339,18 +2339,18 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         )}
 
         {/* Layer Order */}
-        <div className="flex items-center justify-between border-y border-[#DDD6C8] py-2">
-          <span className="text-[11px] font-medium text-[#5A534B]">图层顺序</span>
+        <div className="flex items-center justify-between border-y border-[#2B2B34] py-2">
+          <span className="text-[11px] font-medium text-[#9E9EA8]">图层顺序</span>
           <div className="flex gap-1.5">
             <button
               onClick={() => moveLayerOrder(selectedLayer.id, 1)}
-              className="key inline-flex items-center gap-1 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1 text-[10px]"
+              className="key inline-flex items-center gap-1 rounded-lg border border-[#2B2B34] bg-[#212127] px-2.5 py-1 text-[10px]"
             >
               <ArrowUp className="h-3 w-3" /> 上移
             </button>
             <button
               onClick={() => moveLayerOrder(selectedLayer.id, -1)}
-              className="key inline-flex items-center gap-1 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1 text-[10px]"
+              className="key inline-flex items-center gap-1 rounded-lg border border-[#2B2B34] bg-[#212127] px-2.5 py-1 text-[10px]"
             >
               <ArrowDown className="h-3 w-3" /> 下移
             </button>
@@ -2360,8 +2360,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         {/* PHOTO CONTROLS */}
         {selectedLayer.type === 'photo' && (
           <div className="space-y-3.5">
-            <div className="space-y-1.5 rounded-xl border border-[#E6DDD0] bg-[#FDFCF9] p-2.5">
-              <label className="key flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F2EFE7] py-1.5 text-[11px] font-medium text-[#292A27]">
+            <div className="space-y-1.5 rounded-xl border border-[#2B2B34] bg-[#212127] p-2.5">
+              <label className="key flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#2B2B34] bg-[#26262E] py-1.5 text-[11px] font-medium text-[#F3F1EC]">
                 <RefreshCw className="h-3 w-3" />
                 替换此照片
                 <input
@@ -2384,7 +2384,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               <button
                 onClick={() => handleCutoutPhoto(selectedLayer, 'fast')}
                 disabled={Boolean(cutoutStatus)}
-                className="flex w-full items-center justify-center gap-1 text-[10px] text-[#7D756B]"
+                className="flex w-full items-center justify-center gap-1 text-[10px] text-[#8E8E9A]"
               >
                 <Sparkles className="h-3 w-3" />
                 纯色/白底极速抠图（离线秒出）
@@ -2397,14 +2397,14 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 setDrawerOpen(true)
                 setMobileSheet('frame')
               }}
-              className="key flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F2EFE7] py-2 text-[11px] font-medium text-[#292A27] transition hover:border-[#292A27]"
+              className="key flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#2B2B34] bg-[#26262E] py-2 text-[11px] font-medium text-[#F3F1EC] transition hover:border-[#4A4A58]"
             >
               <Frame className="h-3.5 w-3.5 text-[#C85A4B]" />
               打开真实材质「边框」库（相机 / 拍立得 / 多宫格）
             </button>
 
             <div>
-              <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+              <div className="mb-1 flex justify-between text-[11px] text-[#9E9EA8]">
                 <span>圆角半径</span>
                 <span className="font-mono-tech">{selectedLayer.borderRadius || 0}px</span>
               </div>
@@ -2424,7 +2424,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             </div>
 
             <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">形状蒙版</div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#9E9EA8]">形状蒙版</div>
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
@@ -2452,7 +2452,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             </div>
 
             <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">贴纸描边</div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#9E9EA8]">贴纸描边</div>
               <div className="grid grid-cols-4 gap-1">
                 {(
                   [
@@ -2483,7 +2483,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             </div>
 
             <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">调色滤镜</div>
+              <div className="mb-1.5 text-[11px] font-medium text-[#9E9EA8]">调色滤镜</div>
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
@@ -2515,17 +2515,17 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 value={selectedLayer.caption || ''}
                 onChange={(e) => updateLayer(selectedLayer.id, { caption: e.target.value })}
                 placeholder="拍立得底部题字..."
-                className="key-field w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none"
+                className="key-field w-full rounded-lg border border-[#2B2B34] bg-[#212127] px-2.5 py-1.5 text-xs outline-none"
               />
             )}
 
-            <label className="flex items-center justify-between text-xs text-[#4E4740]">
+            <label className="flex items-center justify-between text-xs text-[#D4D4DC]">
               <span>纸张立体投影</span>
               <input
                 type="checkbox"
                 checked={selectedLayer.shadow}
                 onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
-                className="accent-[#292A27]"
+                className="accent-[#F2B8C6]"
               />
             </label>
           </div>
@@ -2563,9 +2563,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               </button>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-[#E2DACB] bg-[#FDFCF9] p-2.5">
+            <div className="space-y-2 rounded-xl border border-[#2B2B34] bg-[#212127] p-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-[#292A27]">
+                <span className="text-[11px] font-semibold text-[#F3F1EC]">
                   相框照片格 ({selectedLayer.slots.filter((s) => s.photoSrc).length}/
                   {selectedLayer.slots.length})
                 </span>
@@ -2592,8 +2592,8 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                       onClick={() => setActiveFrameSlotIdx(idx)}
                       className={`flex cursor-pointer items-center gap-2 rounded-lg border p-1.5 transition ${
                         isActive
-                          ? 'border-[#C85A4B] bg-[#FAF4F0]'
-                          : 'border-[#E6DFD2] bg-[#FAF8F3]'
+                          ? 'border-[var(--accent)] bg-[#2A2327]'
+                          : 'border-[#2C2C35] bg-[#1F1F25]'
                       }`}
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#D5D6DC]">
@@ -2608,7 +2608,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] font-semibold text-[#292A27]">
+                        <div className="text-[10px] font-semibold text-[#F3F1EC]">
                           照片格 {idx + 1}
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5">
@@ -2627,7 +2627,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                                 e.stopPropagation()
                                 updateFrameSlot(selectedLayer, idx, { photoSrc: undefined })
                               }}
-                              className="text-[10px] text-[#8A8177]"
+                              className="text-[10px] text-[#7E7E8A]"
                             >
                               清空
                             </button>
@@ -2645,12 +2645,12 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 const curSlot = selectedLayer.slots[curIdx]
                 if (!curSlot?.photoSrc) return null
                 return (
-                  <div className="space-y-2 border-t border-[#EAE3D6] pt-2">
-                    <div className="text-[10px] font-medium text-[#6B635B]">
+                  <div className="space-y-2 border-t border-[#2B2B34] pt-2">
+                    <div className="text-[10px] font-medium text-[#9A9AA6]">
                       调整「照片格 {curIdx + 1}」构图
                     </div>
                     <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] text-[#6B635B]">
+                      <div className="mb-0.5 flex justify-between text-[10px] text-[#9A9AA6]">
                         <span>画面缩放</span>
                         <span className="font-mono-tech">
                           {Math.round((curSlot.scale || 1) * 100)}%
@@ -2671,7 +2671,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <div className="mb-0.5 text-[10px] text-[#6B635B]">左右移动</div>
+                        <div className="mb-0.5 text-[10px] text-[#9A9AA6]">左右移动</div>
                         <input
                           type="range"
                           min={-100}
@@ -2686,7 +2686,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                         />
                       </div>
                       <div>
-                        <div className="mb-0.5 text-[10px] text-[#6B635B]">上下移动</div>
+                        <div className="mb-0.5 text-[10px] text-[#9A9AA6]">上下移动</div>
                         <input
                           type="range"
                           min={-100}
@@ -2738,19 +2738,19 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 setDrawerOpen(true)
                 setMobileSheet('frame')
               }}
-              className="key flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#F2EFE7] py-1.5 text-[11px] font-medium text-[#292A27]"
+              className="key flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#2B2B34] bg-[#26262E] py-1.5 text-[11px] font-medium text-[#F3F1EC]"
             >
               <Frame className="h-3.5 w-3.5" />
               切换其他边框款式（保留照片）
             </button>
 
-            <label className="flex items-center justify-between text-xs text-[#4E4740]">
+            <label className="flex items-center justify-between text-xs text-[#D4D4DC]">
               <span>相框立体投影</span>
               <input
                 type="checkbox"
                 checked={selectedLayer.shadow}
                 onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
-                className="accent-[#292A27]"
+                className="accent-[#F2B8C6]"
               />
             </label>
           </div>
@@ -2761,7 +2761,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           <div className="space-y-3">
             <button
               onClick={() => handleSaveCutoutToFavorites(selectedLayer)}
-              className="key flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-[11px] font-medium text-[#292A27]"
+              className="key flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#2B2B34] bg-[#212127] py-2 text-[11px] font-medium text-[#F3F1EC]"
             >
               <Bookmark className="h-3.5 w-3.5 text-[#C85A4B]" />
               存入「我的素材收藏」
@@ -2787,13 +2787,13 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 </button>
               ))}
             </div>
-            <label className="flex items-center justify-between text-xs text-[#4E4740]">
+            <label className="flex items-center justify-between text-xs text-[#D4D4DC]">
               <span>投影</span>
               <input
                 type="checkbox"
                 checked={selectedLayer.shadow}
                 onChange={(e) => updateLayer(selectedLayer.id, { shadow: e.target.checked })}
-                className="accent-[#292A27]"
+                className="accent-[#F2B8C6]"
               />
             </label>
           </div>
@@ -2806,19 +2806,19 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               value={selectedLayer.title}
               onChange={(e) => updateLayer(selectedLayer.id, { title: e.target.value })}
               placeholder="主标题 / 数值"
-              className="key-field w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none"
+              className="key-field w-full rounded-lg border border-[#2B2B34] bg-[#212127] px-2.5 py-1.5 text-xs outline-none"
             />
             <input
               value={selectedLayer.subtitle}
               onChange={(e) => updateLayer(selectedLayer.id, { subtitle: e.target.value })}
               placeholder="副标题 / 内容"
-              className="key-field w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none"
+              className="key-field w-full rounded-lg border border-[#2B2B34] bg-[#212127] px-2.5 py-1.5 text-xs outline-none"
             />
             <input
               value={selectedLayer.meta}
               onChange={(e) => updateLayer(selectedLayer.id, { meta: e.target.value })}
               placeholder="角标 / 日期"
-              className="key-field w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 font-mono-tech text-xs outline-none"
+              className="key-field w-full rounded-lg border border-[#2B2B34] bg-[#212127] px-2.5 py-1.5 font-mono-tech text-xs outline-none"
             />
             <div className="flex gap-1.5">
               {['#A9C9D0', '#D8A18D', '#A9B0AF', '#E8CD83', '#E8DEC9', '#292A27'].map((c) => (
@@ -2828,7 +2828,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                   className={`h-6 w-6 rounded-full border ${
                     selectedLayer.accentColor === c
                       ? 'border-[#292A27] ring-1 ring-[#292A27]'
-                      : 'border-[#CFC7B8]'
+                      : 'border-white/20'
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -2844,10 +2844,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               rows={3}
               value={selectedLayer.text}
               onChange={(e) => updateLayer(selectedLayer.id, { text: e.target.value })}
-              className="key-field w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] p-2 text-xs outline-none"
+              className="key-field w-full rounded-lg border border-[#2B2B34] bg-[#212127] p-2 text-xs outline-none"
             />
             <div>
-              <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">花字质感样式</div>
+              <div className="mb-1.5 text-[11px] font-bold text-[#D4D4DC]">花字质感样式</div>
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
@@ -2894,7 +2894,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               ))}
             </div>
             <div>
-              <div className="mb-1 flex justify-between text-[11px] text-[#5A534B]">
+              <div className="mb-1 flex justify-between text-[11px] text-[#9E9EA8]">
                 <span>字号</span>
                 <span className="font-mono-tech">{selectedLayer.fontSize}px</span>
               </div>
@@ -2915,7 +2915,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                   key={c}
                   onClick={() => updateLayer(selectedLayer.id, { color: c })}
                   className={`h-6 w-6 rounded-full border ${
-                    selectedLayer.color === c ? 'border-[#292A27] ring-1 ring-[#292A27]' : 'border-[#CFC7B8]'
+                    selectedLayer.color === c ? 'border-[#292A27] ring-1 ring-[#292A27]' : 'border-white/20'
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -2928,7 +2928,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   }
 
   return (
-    <div className="sunlit-paper-desk relative flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden md:flex-row md:gap-3 md:p-3.5">
+    <div className="darkroom-desk relative flex h-[calc(100dvh-54px)] w-full flex-col overflow-hidden md:flex-row md:gap-4 md:p-3.5">
       {/* Hidden file inputs for Frame slots, single Photo slots, and 1-Click Batch Template Photo Swap */}
       <input
         ref={frameSlotInputRef}
@@ -2962,7 +2962,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={SPRING_SNAPPY}
-            className="fixed left-1/2 top-15 z-50 -translate-x-1/2 whitespace-nowrap key-toast px-4 py-1.5 font-mono-tech text-[11px] text-[#FAF8F3] shadow-md"
+            className="key-toast fixed left-1/2 top-15 z-50 -translate-x-1/2 whitespace-nowrap px-4 py-1.5 font-mono-tech text-[11px] shadow-lg md:bottom-14 md:top-auto"
           >
             {toast}
           </motion.div>
@@ -2970,16 +2970,17 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       </AnimatePresence>
 
       {/* =========================================================
-          DESKTOP COLUMN 1: LEFT FLOATING STUDIO RAIL + DRAWER
+          DESKTOP COLUMN 1: LEFT FLOATING DARKROOM RAIL + DRAWER
          ========================================================= */}
       <div className="floating-studio-panel z-20 hidden shrink-0 overflow-hidden md:flex">
-        <div className="flex w-[58px] flex-col items-center gap-1 border-r-[1.5px] border-[#2A2A2E] py-2.5">
+        <div className="flex w-[58px] flex-col items-center gap-1 border-r border-[#26262E] bg-[#151518] py-3">
           {RAIL_ITEMS.map((item) => {
             const Icon = item.icon
             const active = railTab === item.id && drawerOpen
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => {
                   if (railTab === item.id && drawerOpen) {
                     setDrawerOpen(false)
@@ -2989,7 +2990,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                     if (item.id !== 'doodle') setDoodleActive(false)
                   }
                 }}
-                className={`key-tab relative mx-1 flex w-[calc(100%-8px)] flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] ${
+                className={`key-tab relative mx-1 flex w-[46px] flex-col items-center justify-center gap-1 py-2 text-[10.5px] ${
                   active ? 'is-on' : ''
                 }`}
               >
@@ -3001,9 +3002,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
 
           <div className="mt-auto">
             <button
+              type="button"
               onClick={() => setDrawerOpen((v) => !v)}
               title={drawerOpen ? '收起素材栏' : '展开素材栏'}
-              className="flex h-9 w-9 items-center justify-center text-[#8C8378] hover:text-[#292A27]"
+              className="flex h-9 w-9 items-center justify-center text-[#7C7C88] transition hover:text-[#F3F1EC]"
             >
               {drawerOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
             </button>
@@ -3018,39 +3020,25 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               initial="initial"
               animate="animate"
               exit="exit"
-              className={`flex flex-col overflow-hidden ${
-                railTab === 'templates' ? 'w-[308px]' : 'w-[252px]'
+              className={`studio-scroll overflow-y-auto p-3.5 ${
+                railTab === 'templates' ? 'w-[308px]' : 'w-[260px]'
               }`}
             >
-              <div className="win-bar shrink-0">
-                <span>♥ {railTab}.exe</span>
-                <span className="flex items-center gap-1">
-                  <span className="win-dot text-[9px] leading-none">–</span>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerOpen(false)}
-                    title="收起面板"
-                    className="win-dot text-[9px] leading-none"
-                  >
-                    ×
-                  </button>
-                </span>
-              </div>
-              <div className="studio-scroll flex-1 overflow-y-auto p-3.5">
-                {renderToolContent(railTab)}
-              </div>
+              {renderToolContent(railTab)}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
       {/* =========================================================
-          CENTER STUDIO DESK (MAIN CANVAS — FULL FOCUS ON MOBILE!)
+          CENTER DARKROOM STAGE
          ========================================================= */}
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center overflow-hidden px-3 pb-14 pt-3 sm:p-8">
-        <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-3 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
+        <div className="pointer-events-none absolute left-4 top-3.5 hidden items-center gap-2.5 font-mono-tech text-[10.5px] tracking-wider text-[#666672] sm:flex">
+          <span>DARKROOM STAGE</span>
+          <span>·</span>
           <span>
-            CANVAS {logicalWidth}×{logicalHeight}
+            {logicalWidth} × {logicalHeight}
           </span>
           <span>·</span>
           <span>
@@ -3066,29 +3054,29 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={SPRING_SNAPPY}
-              className="floating-studio-panel absolute top-2.5 z-20 flex items-center gap-1.5 rounded-[14px]! px-2.5 py-1 shadow-sm"
+              className="floating-studio-panel absolute top-2.5 z-20 flex items-center gap-1.5 rounded-[11px]! px-2 py-1.5"
             >
               <button
                 type="button"
                 onClick={triggerBatchReplacePhotos}
-                className="key key-accent inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#292A27] px-3 py-1 text-[11px] font-medium text-[#FAF8F3] transition hover:bg-[#3E403B]"
+                className="key-tinted inline-flex h-7 items-center gap-1.5 whitespace-nowrap px-3 text-[11.5px] transition"
               >
-                <ImagePlus className="h-3 w-3 shrink-0" />
-                <span>批量换成我的照片 ({replaceableSlotCount})</span>
+                <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+                <span>批量替换我的照片 ({replaceableSlotCount})</span>
               </button>
               <button
                 type="button"
                 onClick={handleClearTemplatePhotosToPlus}
-                className="key inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#3C3630] transition hover:border-[#292A27]"
+                className="key inline-flex h-7 items-center gap-1 whitespace-nowrap px-2.5 text-[11.5px]"
               >
                 <Plus className="h-3 w-3 shrink-0" />
-                <span>变 + 空框</span>
+                <span>转为待填图空框</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowTemplateSwapBar(false)}
                 aria-label="关闭换图浮条"
-                className="p-1 text-[#8A8177] hover:text-[#292A27]"
+                className="p-1 text-[#7E7E8A] hover:text-[#F3F1EC]"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -3102,13 +3090,14 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="absolute top-3 z-20 flex items-center gap-2 rounded-full border border-[#C85A4B] bg-[#FAF8F3] px-3.5 py-1 text-xs font-medium text-[#C85A4B] shadow-sm"
+              className="floating-studio-panel absolute top-3 z-20 flex items-center gap-2 rounded-[10px]! px-3.5 py-1.5 text-xs font-medium text-[var(--accent)]"
             >
               <Pencil className="h-3 w-3" />
-              涂鸦模式：直接在画布绘制
+              <span>涂鸦模式：直接在画布绘制</span>
               <button
+                type="button"
                 onClick={() => setDoodleActive(false)}
-                className="ml-1 rounded-full bg-[#C85A4B] px-2 py-0.5 text-[10px] text-white"
+                className="key key-accent ml-1 px-2.5 py-0.5 text-[10px]"
               >
                 完成
               </button>
@@ -3133,29 +3122,23 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className={`max-h-[66dvh] max-w-full bg-[#FDFCF9] shadow-[0_1px_2px_rgba(41,42,39,0.08),0_20px_48px_rgba(41,42,39,0.15)] touch-none md:max-h-[70vh] ${
+            className={`max-h-[66dvh] max-w-full rounded-[3px] bg-[#FAF8F3] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_28px_70px_rgba(0,0,0,0.68)] touch-none md:max-h-[71vh] ${
               doodleActive ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'
             }`}
             style={{ aspectRatio: `${logicalWidth} / ${logicalHeight}` }}
           />
 
           {layers.length === 0 && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-5 text-center">
-              <motion.img
-                src={OFFICIAL_STICKERS[0].src}
-                alt=""
-                animate={floatingAmbient(0, 4, 5.2)}
-                className="mb-2.5 w-20 opacity-85"
-              />
-              <div className="font-editorial text-2xl tracking-tight text-[#292A27] italic">
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+              <div className="font-editorial text-3xl tracking-tight text-[#262522] italic">
                 Start your spread.
               </div>
-              <p className="mt-1 text-[11px] text-[#7D746A]">
-                导入照片，或从工具栏挑模板与贴纸开始拼贴
+              <p className="mt-1.5 text-xs text-[#9A9AA6]">
+                从左侧点选一套创作者模板，或导入照片开始拼贴
               </p>
-              <label className="key key-accent pointer-events-auto mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#292A27] px-4 py-2 text-xs font-medium text-[#FAF8F3] shadow-sm">
+              <label className="pointer-events-auto mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#232220] px-4 py-2 text-xs font-medium text-[#FAF8F3] shadow-[0_8px_20px_rgba(35,34,32,0.22)] transition hover:bg-[#353430]">
                 <ImagePlus className="h-3.5 w-3.5" />
-                导入第一张照片
+                <span>导入第一张照片</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -3194,7 +3177,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                         firstEmpty >= 0 ? firstEmpty : activeFrameSlotIdx ?? 0
                       )
                     }}
-                    className="key inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+                    className="key inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#2B2B34] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#F3F1EC]"
                   >
                     <ImagePlus className="h-3 w-3" />
                     填图
@@ -3203,7 +3186,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                     onClick={() =>
                       updateLayer(selectedLayer.id, { flipX: !selectedLayer.flipX })
                     }
-                    className="key inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+                    className="key inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#2B2B34] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#F3F1EC]"
                     title="翻转"
                   >
                     <FlipHorizontal2 className="h-3 w-3" />
@@ -3215,7 +3198,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 <button
                   onClick={() => handleCutoutPhoto(selectedLayer, 'ai')}
                   disabled={Boolean(cutoutStatus)}
-                  className="key inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DDD6C8] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#292A27]"
+                  className="key inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#2B2B34] bg-[#FAF8F3] px-2.5 py-1 text-[11px] font-medium text-[#F3F1EC]"
                 >
                   <Scissors className="h-3 w-3" />
                   {cutoutStatus ? '抠图中...' : '抠图'}
@@ -3225,7 +3208,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
                 onClick={() =>
                   updateLayer(selectedLayer.id, { locked: !selectedLayer.locked })
                 }
-                className={`p-1.5 ${selectedLayer.locked ? 'text-[#C85A4B]' : 'text-[#5A534B]'}`}
+                className={`p-1.5 ${selectedLayer.locked ? 'text-[#C85A4B]' : 'text-[#9E9EA8]'}`}
                 title={selectedLayer.locked ? '解锁' : '锁定'}
               >
                 {selectedLayer.locked ? (
@@ -3236,7 +3219,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               </button>
               <button
                 onClick={() => duplicateLayer(selectedLayer)}
-                className="p-1.5 text-[#5A534B]"
+                className="p-1.5 text-[#9E9EA8]"
                 title="复制"
               >
                 <Copy className="h-3.5 w-3.5" />
@@ -3252,80 +3235,74 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Floating Zoom / Screen / Snap Bar (single-line nowrap, hidden on mobile when layer quickbar is active) */}
+        {/* Floating Zoom / Screen / Snap Bar */}
         <div
-          className={`floating-studio-panel absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-[14px]! px-2.5 py-1 font-mono-tech text-[11px] text-[#554E47] ${
+          className={`floating-studio-panel absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-[10px]! px-3 py-1 font-mono-tech text-[11px] text-[#9E9EA8] ${
             selectedLayer || mobileSheet ? 'hidden md:flex' : 'flex'
           }`}
         >
           <button
+            type="button"
             onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.1).toFixed(1)))}
-            className="shrink-0 p-1 hover:text-[#292A27]"
+            className="shrink-0 p-1 hover:text-[#F3F1EC]"
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <span className="w-9 shrink-0 whitespace-nowrap text-center">{Math.round(zoom * 100)}%</span>
+          <span className="w-9 shrink-0 whitespace-nowrap text-center text-[#EAE8E3]">
+            {Math.round(zoom * 100)}%
+          </span>
           <button
+            type="button"
             onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(1)))}
-            className="shrink-0 p-1 hover:text-[#292A27]"
+            className="shrink-0 p-1 hover:text-[#F3F1EC]"
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
 
-          <div className="mx-0.5 h-3.5 w-px shrink-0 bg-[#DFD7CA]" />
+          <div className="mx-1 h-3.5 w-px shrink-0 bg-[#2F2F38]" />
 
           <button
+            type="button"
             onClick={() => setScreens((s) => Math.max(1, s - 1))}
-            className="shrink-0 px-1 text-[#7D756B] hover:text-[#292A27]"
+            className="shrink-0 px-1 text-[#8E8E9A] hover:text-[#F3F1EC]"
           >
             ‹
           </button>
-          <span className="shrink-0 whitespace-nowrap text-[11px]">{screens}/9</span>
+          <span className="shrink-0 whitespace-nowrap text-[11px] text-[#EAE8E3]">
+            {screens} / 9 屏
+          </span>
           <button
+            type="button"
             onClick={() => setScreens((s) => Math.min(9, s + 1))}
-            className="shrink-0 px-1 text-[#7D756B] hover:text-[#292A27]"
+            className="shrink-0 px-1 text-[#8E8E9A] hover:text-[#F3F1EC]"
           >
             ›
           </button>
 
-          <div className="mx-0.5 h-3.5 w-px shrink-0 bg-[#DFD7CA]" />
+          <div className="mx-1 h-3.5 w-px shrink-0 bg-[#2F2F38]" />
 
           <button
+            type="button"
             onClick={() => setSnapEnabled((s) => !s)}
-            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2 py-0.5 text-[10px] ${
-              snapEnabled ? 'key-chip is-on' : 'key-chip'
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-1.5 py-0.5 text-[10.5px] transition ${
+              snapEnabled ? 'font-semibold text-[var(--accent)]' : 'text-[#7C7C88]'
             }`}
           >
             <Magnet className="h-3 w-3 shrink-0" />
-            <span>磁吸{snapEnabled ? '开' : '关'}</span>
+            <span>磁吸对齐: {snapEnabled ? '开' : '关'}</span>
           </button>
         </div>
       </main>
 
       {/* =========================================================
-          DESKTOP COLUMN 3: RIGHT FLOATING PROPERTY INSPECTOR
+          DESKTOP COLUMN 3: RIGHT DARKROOM PROPERTY INSPECTOR
          ========================================================= */}
-      <aside className="floating-studio-panel hidden w-[280px] shrink-0 flex-col overflow-hidden lg:flex">
-        <div className="win-bar shrink-0">
-          <span>♥ {selectedLayer ? 'layer.exe' : 'motia.exe'}</span>
-          <span className="flex items-center gap-1">
-            <span className="win-dot text-[9px] leading-none">–</span>
-            <span className="win-dot text-[8px] leading-none">□</span>
-            <button
-              type="button"
-              onClick={() => setSelectedId(null)}
-              title="取消选中"
-              className="win-dot text-[9px] leading-none"
-            >
-              ×
-            </button>
-          </span>
-        </div>
-        <div className="studio-scroll flex-1 overflow-y-auto p-4">{renderPropertyInspector()}</div>
+      <aside className="floating-studio-panel studio-scroll hidden w-[272px] shrink-0 overflow-y-auto p-4 lg:block">
+        {renderPropertyInspector()}
       </aside>
 
       {/* =========================================================
-          MOBILE: ProCCD-STYLE SLIDE-UP BOTTOM SHEET + FLOATING THUMB DOCK
+          MOBILE: DARKROOM SLIDE-UP BOTTOM SHEET + FLOATING DOCK
          ========================================================= */}
       <AnimatePresence>
         {mobileSheet && (
@@ -3335,31 +3312,20 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.6 }}
             transition={SPRING_SNAPPY}
-            className={`floating-studio-panel fixed inset-x-2.5 bottom-[96px] z-30 flex flex-col overflow-hidden md:hidden ${
+            className={`floating-studio-panel fixed inset-x-2.5 bottom-[92px] z-30 flex flex-col overflow-hidden md:hidden ${
               mobileSheet === 'templates' ? 'max-h-[62dvh]' : 'max-h-[48dvh]'
             }`}
           >
-            <div className="win-bar shrink-0">
-              <span>
-                ♥{' '}
-                {mobileSheet === 'inspector'
-                  ? 'layer.exe'
-                  : mobileSheet === 'layers'
-                    ? 'layers.exe'
-                    : `${mobileSheet}.exe`}
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="win-dot text-[9px] leading-none">–</span>
-                <span className="win-dot text-[8px] leading-none">□</span>
-                <button
-                  type="button"
-                  onClick={() => setMobileSheet(null)}
-                  aria-label="收起"
-                  className="win-dot text-[9px] leading-none"
-                >
-                  ×
-                </button>
-              </span>
+            <div className="flex shrink-0 items-center justify-between border-b border-[#282830] px-4 py-2">
+              <div className="h-1 w-9 rounded-full bg-[#3A3A44]" />
+              <button
+                type="button"
+                onClick={() => setMobileSheet(null)}
+                className="key inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+              >
+                <X className="h-3 w-3" />
+                <span>收起</span>
+              </button>
             </div>
             <div className="studio-scroll flex-1 overflow-y-auto px-4 pb-4 pt-3">
               {mobileSheet === 'inspector'
