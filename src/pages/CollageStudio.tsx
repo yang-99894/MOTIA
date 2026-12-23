@@ -52,6 +52,7 @@ import {
   type PhotoMaskId,
   type StickerBorderMode,
   type StickerLayer,
+  type TextArtStyle,
   type TextLayer,
   type WidgetKind,
   type WidgetLayer,
@@ -179,6 +180,20 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     origH: number
     origRot: number
     doodleId?: string
+  } | null>(null)
+
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map())
+  const pinchRef = useRef<{
+    layerId: string
+    startDist: number
+    startAngle: number
+    startMidX: number
+    startMidY: number
+    origW: number
+    origH: number
+    origRot: number
+    origX: number
+    origY: number
   } | null>(null)
 
   const ratioPreset = useMemo(
@@ -626,8 +641,62 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     e.target.value = ''
   }
 
-  const handleAddTextPreset = (preset: 'editorial' | 'hand' | 'stamp' | 'tag') => {
+  const handleAddTextPreset = (
+    preset:
+      | 'ransom'
+      | 'jelly'
+      | 'label-key'
+      | 'typewriter'
+      | 'editorial'
+      | 'hand'
+      | 'stamp'
+      | 'tag'
+  ) => {
     const configs: Record<typeof preset, Partial<TextLayer>> = {
+      ransom: {
+        name: '手撕报纸拼字',
+        text: 'Lucky Day',
+        fontFamily: 'serif',
+        fontSize: 66,
+        color: '#292A27',
+        bgColor: 'transparent',
+        bold: true,
+        stroke: false,
+        textStyle: 'ransom',
+      },
+      jelly: {
+        name: '甜酷果冻立体字',
+        text: 'Lucky girl era ♥',
+        fontFamily: 'caveat',
+        fontSize: 78,
+        color: '#F59BB3',
+        bgColor: 'transparent',
+        bold: true,
+        stroke: true,
+        textStyle: 'jelly',
+      },
+      'label-key': {
+        name: '波点键帽贴标',
+        text: '今日份好心情 ✦',
+        fontFamily: 'sans',
+        fontSize: 44,
+        color: '#7A1F38',
+        bgColor: '#F5B7C6',
+        bold: true,
+        stroke: false,
+        textStyle: 'label-key',
+      },
+      typewriter: {
+        name: '电影黑条字幕',
+        text: '把平凡的一天拍成电影\nKeep this soft moment',
+        fontFamily: 'serif',
+        fontSize: 34,
+        color: '#FAF8F3',
+        bgColor: 'rgba(26, 25, 28, 0.88)',
+        bold: false,
+        stroke: false,
+        textStyle: 'typewriter',
+      },
       editorial: {
         name: '编辑大标题',
         text: 'WINTER\nJOURNAL',
@@ -637,6 +706,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         bgColor: 'transparent',
         bold: true,
         stroke: false,
+        textStyle: 'plain',
       },
       hand: {
         name: '手写碎碎念',
@@ -647,16 +717,18 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         bgColor: 'transparent',
         bold: false,
         stroke: true,
+        textStyle: 'plain',
       },
       stamp: {
         name: '胶片时间戳',
-        text: "'26 12 16",
+        text: "'26 12 23",
         fontFamily: 'caveat',
         fontSize: 56,
         color: '#C85A4B',
         bgColor: 'transparent',
         bold: true,
         stroke: false,
+        textStyle: 'plain',
       },
       tag: {
         name: '纸片标签',
@@ -667,6 +739,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         bgColor: '#FAF8F3',
         bold: true,
         stroke: false,
+        textStyle: 'plain',
       },
     }
     const c = configs[preset]
@@ -676,9 +749,9 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       name: c.name || '文字',
       text: c.text || '文字',
       x: Math.round(logicalWidth / 2),
-      y: Math.round(logicalHeight * 0.24),
-      width: 460,
-      height: 120,
+      y: Math.round(logicalHeight * 0.26),
+      width: 520,
+      height: 130,
       rotation: 0,
       opacity: 1,
       visible: true,
@@ -690,6 +763,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       align: 'center',
       bold: Boolean(c.bold),
       stroke: Boolean(c.stroke),
+      textStyle: c.textStyle || 'plain',
     }
     commitLayers([...layers, layer])
     setSelectedId(layer.id)
@@ -703,6 +777,42 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
       WidgetKind,
       { name: string; w: number; h: number; title: string; subtitle: string; meta: string; accentColor: string }
     > = {
+      lyrics: {
+        name: '悬浮双语歌词条',
+        w: 660,
+        h: 175,
+        title: '把温柔的瞬间都录进歌里',
+        subtitle: 'Keep every soft moment on replay ✦',
+        meta: '♪ 01:28 / 03:45',
+        accentColor: '#F5B7C6',
+      },
+      'chat-dm': {
+        name: '甜酷私信气泡框',
+        w: 600,
+        h: 155,
+        title: '今天拍到了超喜欢的照片！',
+        subtitle: '♥ 已读 · Tap to reply',
+        meta: 'NEW MESSAGE · 刚刚',
+        accentColor: '#F5B7C6',
+      },
+      'battery-mood': {
+        name: '千禧心情电量贴',
+        w: 540,
+        h: 155,
+        title: '快乐电量 98%',
+        subtitle: '元气满满营业中 ✦',
+        meta: 'MOOD · SUNNY 24°C',
+        accentColor: '#F5B7C6',
+      },
+      receipt: {
+        name: '复古便利店小票',
+        w: 360,
+        h: 490,
+        title: '今日好心情 x1',
+        subtitle: '冰拿铁与晚霞 x1',
+        meta: '2026-12-23  #0042',
+        accentColor: '#FAF8F3',
+      },
       music: {
         name: '流体玻璃音乐播放器',
         w: 640,
@@ -716,7 +826,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         name: '奶油日历便签',
         w: 270,
         h: 310,
-        title: '16',
+        title: '23',
         subtitle: '今天也很开心 ✦',
         meta: 'DEC 2026',
         accentColor: '#C85A4B',
@@ -727,7 +837,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         h: 112,
         title: 'PORTRA 400 · 36A',
         subtitle: '35mm  f/2.8  1/250s',
-        meta: "'26 12 16",
+        meta: "'26 12 23",
         accentColor: '#FFA447',
       },
       'retro-window': {
@@ -737,7 +847,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
         title: 'memory.exe',
         subtitle: '把这一刻永久存档 ✦',
         meta: 'SAVE ✓',
-        accentColor: '#E8DEC9',
+        accentColor: '#F5B7C6',
       },
     }
     const p = presets[kind]
@@ -1307,6 +1417,56 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     canvas.setPointerCapture(e.pointerId)
     const pt = getLogicalPoint(e)
     pointerDownInfoRef.current = pt
+    activePointersRef.current.set(e.pointerId, pt)
+
+    // 2-Finger Touch Pinch-Zoom & Rotate on Mobile/Tablet!
+    if (!doodleActive && activePointersRef.current.size === 2) {
+      dragRef.current = null
+      setPaperTilt(null)
+      setSnapGuides({})
+      const pts = Array.from(activePointersRef.current.values())
+      const [p1, p2] = pts
+      const midX = (p1.x + p2.x) / 2
+      const midY = (p1.y + p2.y) / 2
+
+      let target =
+        selectedLayer && !selectedLayer.locked && selectedLayer.type !== 'doodle'
+          ? selectedLayer
+          : null
+
+      if (!target) {
+        for (let i = layers.length - 1; i >= 0; i--) {
+          const l = layers[i]
+          if (!l.visible || l.locked || l.type === 'doodle') continue
+          const rad = (-l.rotation * Math.PI) / 180
+          const dx = midX - l.x
+          const dy = midY - l.y
+          const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
+          const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
+          if (Math.abs(lx) <= l.width / 2 + 40 && Math.abs(ly) <= l.height / 2 + 40) {
+            target = l
+            setSelectedId(l.id)
+            break
+          }
+        }
+      }
+
+      if (target) {
+        pinchRef.current = {
+          layerId: target.id,
+          startDist: Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+          startAngle: Math.atan2(p2.y - p1.y, p2.x - p1.x),
+          startMidX: midX,
+          startMidY: midY,
+          origW: target.width,
+          origH: target.height,
+          origRot: target.rotation,
+          origX: target.x,
+          origY: target.y,
+        }
+      }
+      return
+    }
 
     if (doodleActive) {
       const doodleId = uid()
@@ -1418,9 +1578,33 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const pt = getLogicalPoint(e)
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, pt)
+    }
+
+    if (pinchRef.current && activePointersRef.current.size >= 2) {
+      const pinch = pinchRef.current
+      const [p1, p2] = Array.from(activePointersRef.current.values())
+      const curDist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y))
+      const curAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x)
+      const midX = (p1.x + p2.x) / 2
+      const midY = (p1.y + p2.y) / 2
+      const factor = Math.max(0.25, Math.min(4.5, curDist / pinch.startDist))
+      const deltaDeg = ((curAngle - pinch.startAngle) * 180) / Math.PI
+
+      updateLayer(pinch.layerId, {
+        width: Math.max(70, Math.round(pinch.origW * factor)),
+        height: Math.max(54, Math.round(pinch.origH * factor)),
+        rotation: Math.round(pinch.origRot + deltaDeg),
+        x: Math.round(pinch.origX + (midX - pinch.startMidX)),
+        y: Math.round(pinch.origY + (midY - pinch.startMidY)),
+      })
+      return
+    }
+
     const drag = dragRef.current
     if (!drag) return
-    const pt = getLogicalPoint(e)
 
     if (drag.mode === 'doodle' && drag.doodleId) {
       setLayers((prev) =>
@@ -1490,7 +1674,11 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     }
   }
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    activePointersRef.current.delete(e.pointerId)
+    if (activePointersRef.current.size < 2) {
+      pinchRef.current = null
+    }
     dragRef.current = null
     setPaperTilt(null)
     setSnapGuides({})
@@ -1564,6 +1752,10 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1">
             {(
               [
+                ['lyrics', '悬浮双语歌词条', '音浪图标 + 双行歌词与时间戳', '#2A2930'],
+                ['chat-dm', '甜酷私信气泡框', '头像爱心 + 对话文案与已读标', '#FBE9EE'],
+                ['battery-mood', '千禧心情电量贴', '波点立体键帽 + 满格快乐电量', '#F5B7C6'],
+                ['receipt', '复古便利店小票', '锯齿撕边 + 清单明细与条形码', '#FCFBF8'],
                 ['music', '流体玻璃音乐播放器', '可改歌名、歌手与色调', '#DCEFF9'],
                 ['calendar', '奶油日历便签', '可改日期、月份与心情', '#FAF0E2'],
                 ['film-exif', '复古胶片参数条', '可改胶卷型号、光圈日期', '#2B2724'],
@@ -1705,41 +1897,103 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
     if (tab === 'text') {
       return (
         <div className="space-y-3">
-          <div className="border-b border-[#DDD6C8] pb-2 font-serif-sc text-sm font-bold">
-            编辑式文字
+          <div className="flex items-baseline justify-between border-b border-[#DDD6C8] pb-2">
+            <span className="font-serif-sc text-sm font-bold">花字 & 编辑排版</span>
+            <span className="font-mono-tech text-[10px] text-[#8A8177]">8 PRESETS</span>
           </div>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
             <button
+              type="button"
+              onClick={() => handleAddTextPreset('ransom')}
+              className="key p-2.5 text-left"
+            >
+              <div className="flex items-center gap-0.5 font-serif-sc text-sm font-extrabold">
+                <span className="-rotate-3 bg-[#FAF4E8] px-1 text-[#232124] shadow-2xs">L</span>
+                <span className="rotate-2 bg-[#F5B7C6] px-1 text-[#7A1F38]">u</span>
+                <span className="-rotate-2 bg-[#26252A] px-1 text-white">c</span>
+                <span className="rotate-3 bg-[#BCE0F2] px-1 text-[#1A426E]">k</span>
+                <span className="-rotate-1 bg-[#F6DE8D] px-1 text-[#5E420C]">y</span>
+              </div>
+              <div className="mt-1 text-[10px] text-[#6E675F]">手撕报纸拼贴字（支持中英文）</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleAddTextPreset('jelly')}
+              className="key p-2.5 text-left"
+            >
+              <div
+                className="font-caveat text-xl font-extrabold text-[#F59BB3]"
+                style={{
+                  textShadow:
+                    '-1.5px -1.5px 0 #7A2340, 1.5px -1.5px 0 #7A2340, -1.5px 1.5px 0 #7A2340, 1.5px 1.5px 0 #7A2340',
+                }}
+              >
+                Lucky girl era ♥
+              </div>
+              <div className="mt-0.5 text-[10px] text-[#6E675F]">甜酷双层果冻描边字</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleAddTextPreset('label-key')}
+              className="key p-2.5 text-left"
+            >
+              <span className="key-chip is-on inline-block px-2 py-0.5 text-[11px]">
+                今日份好心情 ✦
+              </span>
+              <div className="mt-1 text-[10px] text-[#6E675F]">立体波点键帽贴标字</div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleAddTextPreset('typewriter')}
+              className="key p-2.5 text-left"
+            >
+              <span className="inline-block rounded bg-[#1E1D20] px-2 py-0.5 font-serif-sc text-[11px] text-[#FAF8F3]">
+                把平凡拍成电影
+              </span>
+              <div className="mt-1 text-[10px] text-[#6E675F]">复古电影胶片黑条字幕</div>
+            </button>
+
+            <button
+              type="button"
               onClick={() => handleAddTextPreset('editorial')}
-              className="key rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+              className="key p-2.5 text-left"
             >
               <div className="font-editorial text-xl leading-none">Editorial Title</div>
-              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">大号衬线标题</div>
+              <div className="mt-1 text-[10px] text-[#6E675F]">杂志大号衬线标题</div>
             </button>
+
             <button
+              type="button"
               onClick={() => handleAddTextPreset('hand')}
-              className="key rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+              className="key p-2.5 text-left"
             >
               <div className="font-hand text-lg">手写日常记录 ✦</div>
-              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">手帐白边手写体</div>
+              <div className="mt-0.5 text-[10px] text-[#6E675F]">手帐白边手写体</div>
             </button>
+
             <button
+              type="button"
               onClick={() => handleAddTextPreset('stamp')}
-              className="key rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+              className="key p-2.5 text-left"
             >
               <div className="font-mono-tech text-sm font-bold tracking-widest text-[#C85A4B]">
-                &apos;26 12 16
+                &apos;26 12 23
               </div>
-              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">胶片日期戳</div>
+              <div className="mt-1 text-[10px] text-[#6E675F]">胶片日期时间戳</div>
             </button>
+
             <button
+              type="button"
               onClick={() => handleAddTextPreset('tag')}
-              className="key rounded-xl border border-[#DDD6C8] bg-[#FDFCF9] p-3 text-left hover:border-[#292A27]"
+              className="key p-2.5 text-left"
             >
-              <span className="inline-block border border-[#292A27] bg-[#F2EFE7] px-2 py-0.5 text-[11px] font-bold">
+              <span className="inline-block border border-[#292A27] bg-[#FAF8F3] px-2 py-0.5 text-[11px] font-bold">
                 DAILY PLOG
               </span>
-              <div className="mt-1 font-mono-tech text-[10px] text-[#8A8177]">纸片标签</div>
+              <div className="mt-1 text-[10px] text-[#6E675F]">极简纸片标签</div>
             </button>
           </div>
         </div>
@@ -2592,6 +2846,31 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
               onChange={(e) => updateLayer(selectedLayer.id, { text: e.target.value })}
               className="key-field w-full rounded-lg border border-[#DDD6C8] bg-[#FDFCF9] p-2 text-xs outline-none"
             />
+            <div>
+              <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">花字质感样式</div>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ['plain', '纯净排版'],
+                    ['ransom', '手撕拼字'],
+                    ['jelly', '果冻描边'],
+                    ['label-key', '键帽贴标'],
+                    ['typewriter', '电影黑条'],
+                  ] as [TextArtStyle, string][]
+                ).map(([st, label]) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => updateLayer(selectedLayer.id, { textStyle: st })}
+                    className={`py-1.5 text-[10px] ${
+                      (selectedLayer.textStyle || 'plain') === st ? 'key-chip is-on' : 'key-chip'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="grid grid-cols-4 gap-1 lg:grid-cols-2">
               {(
                 [
@@ -2853,6 +3132,7 @@ export const CollageStudio: React.FC<CollageStudioProps> = ({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             className={`max-h-[66dvh] max-w-full bg-[#FDFCF9] shadow-[0_1px_2px_rgba(41,42,39,0.08),0_20px_48px_rgba(41,42,39,0.15)] touch-none md:max-h-[70vh] ${
               doodleActive ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'
             }`}

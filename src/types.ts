@@ -65,6 +65,8 @@ export interface StickerLayer extends CollageBaseLayer {
   shadow: boolean
 }
 
+export type TextArtStyle = 'plain' | 'ransom' | 'jelly' | 'typewriter' | 'label-key'
+
 export interface TextLayer extends CollageBaseLayer {
   type: 'text'
   text: string
@@ -75,6 +77,7 @@ export interface TextLayer extends CollageBaseLayer {
   align: 'left' | 'center' | 'right'
   bold: boolean
   stroke: boolean
+  textStyle?: TextArtStyle
 }
 
 export interface DoodlePoint {
@@ -90,7 +93,15 @@ export interface DoodleLayer extends CollageBaseLayer {
   dashed: boolean
 }
 
-export type WidgetKind = 'music' | 'calendar' | 'film-exif' | 'retro-window'
+export type WidgetKind =
+  | 'music'
+  | 'calendar'
+  | 'film-exif'
+  | 'retro-window'
+  | 'lyrics'
+  | 'chat-dm'
+  | 'battery-mood'
+  | 'receipt'
 
 export interface WidgetLayer extends CollageBaseLayer {
   type: 'widget'

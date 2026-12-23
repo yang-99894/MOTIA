@@ -367,14 +367,182 @@ function drawTextLayer(ctx: CanvasRenderingContext2D, layer: TextLayer) {
   ctx.rotate((layer.rotation * Math.PI) / 180)
   ctx.globalAlpha = layer.opacity
 
+  const style = layer.textStyle || 'plain'
   const weight = layer.bold ? '700' : '500'
   ctx.font = `${weight} ${layer.fontSize}px ${FONT_MAP[layer.fontFamily]}`
   ctx.textAlign = layer.align
   ctx.textBaseline = 'middle'
 
   const lines = layer.text.split('\n')
-  const lineHeight = layer.fontSize * 1.32
+  const lineHeight = layer.fontSize * (style === 'ransom' ? 1.48 : 1.32)
   const totalH = lines.length * lineHeight
+
+  // 1. Cut-out Magazine Ransom Lettering (手撕报纸赎金拼贴字)
+  if (style === 'ransom') {
+    const palettes: { bg: string; fg: string; font: string }[] = [
+      { bg: '#FAF4E8', fg: '#232124', font: '"Noto Serif SC", Georgia, serif' },
+      { bg: '#F5B7C6', fg: '#7A1F38', font: '"Noto Sans SC", sans-serif' },
+      { bg: '#26252A', fg: '#FAF8F3', font: 'monospace' },
+      { bg: '#BCE0F2', fg: '#1A426E', font: '"Noto Serif SC", Georgia, serif' },
+      { bg: '#F6DE8D', fg: '#5E420C', font: '"Noto Sans SC", sans-serif' },
+      { bg: '#CBE8D4', fg: '#1F4F33', font: '"Caveat", "Noto Sans SC", cursive' },
+    ]
+    const startY = -totalH / 2 + lineHeight / 2
+    let globalIdx = 0
+    lines.forEach((line, rIdx) => {
+      const chars = Array.from(line)
+      const cellStep = layer.fontSize * 1.06
+      const rowW = chars.length * cellStep
+      let cx = -rowW / 2 + cellStep / 2
+      const cy = startY + rIdx * lineHeight
+      for (const ch of chars) {
+        if (ch.trim() === '') {
+          cx += cellStep * 0.55
+          globalIdx++
+          continue
+        }
+        const pal = palettes[(globalIdx * 5 + ch.charCodeAt(0)) % palettes.length]
+        const tilt = (((ch.charCodeAt(0) + globalIdx * 17) % 13) - 6) * 0.022
+        const tileW = layer.fontSize * (ch.charCodeAt(0) > 255 ? 1.06 : 0.88)
+        const tileH = layer.fontSize * 1.16
+
+        ctx.save()
+        ctx.translate(cx, cy + (((globalIdx % 3) - 1) * layer.fontSize * 0.05))
+        ctx.rotate(tilt)
+        ctx.shadowColor = 'rgba(28, 25, 24, 0.22)'
+        ctx.shadowBlur = 10
+        ctx.shadowOffsetY = 4
+        ctx.fillStyle = pal.bg
+        ctx.fillRect(-tileW / 2, -tileH / 2, tileW, tileH)
+        ctx.shadowColor = 'transparent'
+        ctx.strokeStyle = 'rgba(38, 37, 42, 0.22)'
+        ctx.lineWidth = 2
+        ctx.strokeRect(-tileW / 2, -tileH / 2, tileW, tileH)
+
+        ctx.fillStyle = pal.fg
+        ctx.font = `800 ${Math.round(layer.fontSize * 0.84)}px ${pal.font}`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(ch, 0, 2)
+        ctx.restore()
+
+        cx += cellStep
+        globalIdx++
+      }
+    })
+    ctx.restore()
+    return
+  }
+
+  // 2. Polka-Dot Keycap Sticker Label (波点键帽贴标字)
+  if (style === 'label-key') {
+    ctx.font = `800 ${layer.fontSize}px ${FONT_MAP[layer.fontFamily]}`
+    const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40)
+    const padX = layer.fontSize * 0.62
+    const padY = layer.fontSize * 0.36
+    const bw = maxW + padX * 2
+    const bh = totalH + padY * 2
+    const bx = -bw / 2
+    const by = -bh / 2
+    const fill = layer.bgColor && layer.bgColor !== 'transparent' ? layer.bgColor : '#F5B7C6'
+
+    // Solid bottom keycap bevel
+    ctx.fillStyle = '#2A2A2E'
+    ctx.beginPath()
+    ctx.roundRect(bx, by + 5, bw, bh, 18)
+    ctx.fill()
+
+    // Keycap body
+    ctx.fillStyle = fill
+    ctx.beginPath()
+    ctx.roundRect(bx, by, bw, bh, 18)
+    ctx.fill()
+
+    // Subtle polka dots inside keycap
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(bx, by, bw, bh, 18)
+    ctx.clip()
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'
+    for (let x = bx + 10; x < bx + bw; x += 16) {
+      for (let y = by + 10; y < by + bh; y += 16) {
+        ctx.beginPath()
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    ctx.restore()
+
+    ctx.strokeStyle = '#2A2A2E'
+    ctx.lineWidth = Math.max(3, layer.fontSize * 0.065)
+    ctx.beginPath()
+    ctx.roundRect(bx, by, bw, bh, 18)
+    ctx.stroke()
+
+    const startY = -totalH / 2 + lineHeight / 2
+    ctx.textAlign = 'center'
+    ctx.fillStyle = layer.color || '#7A1F38'
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, 0, startY + idx * lineHeight)
+    })
+    ctx.restore()
+    return
+  }
+
+  // 3. Cinema / Typewriter Black Strip Subtitle (电影胶片黑条字幕)
+  if (style === 'typewriter') {
+    const startY = -totalH / 2 + lineHeight / 2
+    ctx.textAlign = 'center'
+    lines.forEach((line, idx) => {
+      if (!line.trim()) return
+      const ly = startY + idx * lineHeight
+      const lw = ctx.measureText(line).width
+      const padX = layer.fontSize * 0.45
+      const barH = layer.fontSize * 1.18
+      ctx.fillStyle =
+        layer.bgColor && layer.bgColor !== 'transparent'
+          ? layer.bgColor
+          : 'rgba(26, 25, 28, 0.88)'
+      ctx.beginPath()
+      ctx.roundRect(-lw / 2 - padX, ly - barH / 2, lw + padX * 2, barH, 6)
+      ctx.fill()
+      ctx.fillStyle = layer.color || '#FAF8F3'
+      ctx.fillText(line, 0, ly + 1)
+    })
+    ctx.restore()
+    return
+  }
+
+  // 4. Glossy Double-Outline Jelly Text (甜酷双层果冻描边字)
+  if (style === 'jelly') {
+    const startY = -totalH / 2 + lineHeight / 2
+    const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40)
+    const textX = layer.align === 'left' ? -maxW / 2 : layer.align === 'right' ? maxW / 2 : 0
+    lines.forEach((line, idx) => {
+      const ly = startY + idx * lineHeight
+      ctx.lineJoin = 'round'
+      ctx.miterLimit = 2
+      // Outer deep outline
+      ctx.shadowColor = 'rgba(122, 31, 56, 0.25)'
+      ctx.shadowBlur = 12
+      ctx.shadowOffsetY = 5
+      ctx.lineWidth = Math.max(10, layer.fontSize * 0.26)
+      ctx.strokeStyle = '#7A2340'
+      ctx.strokeText(line, textX, ly)
+      ctx.shadowColor = 'transparent'
+      // Crisp white middle rim
+      ctx.lineWidth = Math.max(6, layer.fontSize * 0.14)
+      ctx.strokeStyle = '#FFFFFF'
+      ctx.strokeText(line, textX, ly)
+      // Main jelly fill
+      ctx.fillStyle = layer.color || '#F28AA8'
+      ctx.fillText(line, textX, ly)
+    })
+    ctx.restore()
+    return
+  }
+
+  // 5. Default Plain / Editorial / Stroked Text
   const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40)
 
   if (layer.bgColor && layer.bgColor !== 'transparent') {
@@ -620,6 +788,231 @@ function drawWidgetLayer(ctx: CanvasRenderingContext2D, layer: WidgetLayer) {
     ctx.fillStyle = '#FDFBF8'
     ctx.font = `600 ${Math.max(12, Math.round(h * 0.095))}px monospace`
     ctx.fillText(layer.meta || 'SAVE ✓', 0, hh * 0.44 + btnH / 2)
+  } else if (layer.widgetKind === 'lyrics') {
+    // Floating Transparent Bilingual Lyrics Overlay
+    ctx.shadowColor = 'rgba(20, 18, 22, 0.35)'
+    ctx.shadowBlur = 18
+    ctx.shadowOffsetY = 6
+
+    ctx.fillStyle = 'rgba(28, 27, 31, 0.56)'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, Math.min(w, h) * 0.22)
+    ctx.fill()
+
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)'
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+
+    // Equalizer bars + timestamp pill
+    const barBaseX = -hw + 28
+    const barBaseY = -hh * 0.42
+    ctx.fillStyle = layer.accentColor || '#F5B7C6'
+    const heights = [0.55, 1, 0.42, 0.85]
+    heights.forEach(( ratioH, i) => {
+      const bh = h * 0.16 * ratioH
+      ctx.beginPath()
+      ctx.roundRect(barBaseX + i * 9, barBaseY - bh / 2, 5, bh, 2.5)
+      ctx.fill()
+    })
+
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = 'rgba(255,255,255,0.72)'
+    ctx.font = `600 ${Math.max(12, Math.round(h * 0.11))}px monospace`
+    ctx.fillText(layer.meta || '♪ 01:28 / 03:45', barBaseX + 44, barBaseY)
+
+    // Primary lyric line
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = `700 ${Math.max(18, Math.round(h * 0.2))}px "Noto Serif SC", Georgia, serif`
+    ctx.fillText(layer.title || '把温柔的瞬间都录进歌里', -hw + 28, hh * 0.04)
+
+    // Secondary lyric / translation
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)'
+    ctx.font = `500 ${Math.max(13, Math.round(h * 0.13))}px "Caveat", "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.subtitle || 'Keep every soft moment on replay ✦', -hw + 28, hh * 0.48)
+  } else if (layer.widgetKind === 'chat-dm') {
+    // Sweet Y2K / IG Direct Message Bubble Card
+    ctx.shadowColor = 'rgba(36, 33, 38, 0.18)'
+    ctx.shadowBlur = 20
+    ctx.shadowOffsetY = 8
+
+    ctx.fillStyle = 'rgba(253, 251, 247, 0.94)'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 26)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#2A2A2E'
+    ctx.lineWidth = 3
+    ctx.stroke()
+
+    // Avatar dot
+    const avR = h * 0.22
+    const avX = -hw + avR + 22
+    ctx.fillStyle = layer.accentColor || '#F5B7C6'
+    ctx.beginPath()
+    ctx.arc(avX, 0, avR, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = '#2A2A2E'
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+    ctx.fillStyle = '#2A2A2E'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = `800 ${Math.round(avR * 0.85)}px Georgia, serif`
+    ctx.fillText('♥', avX, 2)
+
+    const tx = avX + avR + 18
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#8A8177'
+    ctx.font = `700 ${Math.max(11, Math.round(h * 0.115))}px monospace`
+    ctx.fillText(layer.meta || 'NEW MESSAGE · 刚刚', tx, -hh * 0.44)
+
+    ctx.fillStyle = '#24211E'
+    ctx.font = `700 ${Math.max(17, Math.round(h * 0.19))}px "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.title || '今天拍到了超喜欢的照片！', tx, 0)
+
+    ctx.fillStyle = '#C85A6E'
+    ctx.font = `600 ${Math.max(13, Math.round(h * 0.135))}px "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.subtitle || '♥ 已读 · Tap to reply', tx, hh * 0.44)
+  } else if (layer.widgetKind === 'battery-mood') {
+    // Keycap Y2K Mood Battery & Weather Sticker
+    ctx.fillStyle = '#2A2A2E'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh + 6, w, h, 20)
+    ctx.fill()
+
+    ctx.fillStyle = layer.accentColor || '#F5B7C6'
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 20)
+    ctx.fill()
+
+    // Polka dots overlay
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 20)
+    ctx.clip()
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'
+    for (let x = -hw + 12; x < hw; x += 18) {
+      for (let y = -hh + 12; y < hh; y += 18) {
+        ctx.beginPath()
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    ctx.restore()
+
+    ctx.strokeStyle = '#2A2A2E'
+    ctx.lineWidth = 3.5
+    ctx.beginPath()
+    ctx.roundRect(-hw, -hh, w, h, 20)
+    ctx.stroke()
+
+    // Battery body on left
+    const bx = -hw + 24
+    const by = -h * 0.22
+    const bw = w * 0.26
+    const bh = h * 0.44
+    ctx.fillStyle = '#FFFDF9'
+    ctx.strokeStyle = '#2A2A2E'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.roundRect(bx, by, bw, bh, 8)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#2A2A2E'
+    ctx.fillRect(bx + bw + 2, -h * 0.09, 6, h * 0.18)
+
+    // 4 cute battery cells
+    const cellW = (bw - 16) / 4
+    for (let c = 0; c < 4; c++) {
+      ctx.fillStyle = c < 3 ? '#62B882' : '#A9DFBF'
+      ctx.beginPath()
+      ctx.roundRect(bx + 5 + c * (cellW + 2), by + 5, cellW, bh - 10, 3)
+      ctx.fill()
+    }
+
+    const tx = bx + bw + 22
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#2A2A2E'
+    ctx.font = `800 ${Math.max(12, Math.round(h * 0.12))}px monospace`
+    ctx.fillText(layer.meta || 'MOOD · SUNNY 24°C', tx, -hh * 0.42)
+    ctx.font = `800 ${Math.max(19, Math.round(h * 0.22))}px "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.title || '快乐电量 98%', tx, 2)
+    ctx.font = `600 ${Math.max(12, Math.round(h * 0.13))}px "Noto Sans SC", sans-serif`
+    ctx.fillText(layer.subtitle || '元气满满营业中 ✦', tx, hh * 0.44)
+  } else if (layer.widgetKind === 'receipt') {
+    // Vintage Store Thermal Receipt Ticket with Zig-Zag Edges & Barcode
+    ctx.shadowColor = 'rgba(30, 27, 24, 0.2)'
+    ctx.shadowBlur = 18
+    ctx.shadowOffsetY = 8
+
+    ctx.fillStyle = '#FCFBF8'
+    ctx.beginPath()
+    const zig = 14
+    ctx.moveTo(-hw, -hh + 8)
+    for (let x = -hw; x < hw; x += zig) {
+      ctx.lineTo(x + zig / 2, -hh)
+      ctx.lineTo(Math.min(hw, x + zig), -hh + 8)
+    }
+    ctx.lineTo(hw, hh - 8)
+    for (let x = hw; x > -hw; x -= zig) {
+      ctx.lineTo(x - zig / 2, hh)
+      ctx.lineTo(Math.max(-hw, x - zig), hh - 8)
+    }
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = 'rgba(42, 42, 46, 0.2)'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
+    ctx.fillStyle = '#262422'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = `800 ${Math.max(18, Math.round(w * 0.085))}px monospace`
+    ctx.fillText('MOTIA RECEIPT', 0, -hh + h * 0.14)
+
+    ctx.fillStyle = '#7A7268'
+    ctx.font = `600 ${Math.max(12, Math.round(w * 0.045))}px monospace`
+    ctx.fillText(layer.meta || '2026-12-23  #0042', 0, -hh + h * 0.23)
+
+    // Dashed receipt rule
+    ctx.strokeStyle = '#BDB5A8'
+    ctx.lineWidth = 2
+    ctx.setLineDash([6, 5])
+    ctx.beginPath()
+    ctx.moveTo(-hw + 22, -hh + h * 0.3)
+    ctx.lineTo(hw - 22, -hh + h * 0.3)
+    ctx.moveTo(-hw + 22, hh - h * 0.26)
+    ctx.lineTo(hw - 22, hh - h * 0.26)
+    ctx.stroke()
+    ctx.setLineDash([])
+
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#262422'
+    ctx.font = `700 ${Math.max(15, Math.round(w * 0.056))}px "Noto Sans SC", monospace`
+    ctx.fillText(`01  ${layer.title || '今日好心情 x1'}`, -hw + 26, -hh + h * 0.43)
+    ctx.fillText(`02  ${layer.subtitle || '冰拿铁与晚霞 x1'}`, -hw + 26, -hh + h * 0.56)
+    ctx.textAlign = 'right'
+    ctx.fillText('FREE', hw - 26, -hh + h * 0.67)
+
+    // Realistic barcode stripes
+    const bcLeft = -hw + 34
+    const bcRight = hw - 34
+    const bcTop = hh - h * 0.21
+    const bcH = h * 0.12
+    ctx.fillStyle = '#262422'
+    let bx = bcLeft
+    let step = 0
+    while (bx < bcRight - 4) {
+      const bw = ((step * 7 + 3) % 4) + 2
+      ctx.fillRect(bx, bcTop, bw, bcH)
+      bx += bw + (((step * 5 + 2) % 3) + 2)
+      step++
+    }
   }
 
   ctx.restore()

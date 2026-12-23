@@ -1,7 +1,8 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Plus, Trash2, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Plus, Trash2 } from 'lucide-react'
 import type { CollageProject } from '../types'
+import { AccentPicker } from '../components/AccentPicker'
 import { SPRING_SNAPPY } from '../utils/motion'
 
 interface ProjectsPageProps {
@@ -18,10 +19,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   onCreateNew,
 }) => {
   return (
-    <main className="sunlit-paper-desk min-h-[calc(100vh-52px)] px-4 pb-20 pt-8 sm:px-8">
+    <main className="sunlit-paper-desk min-h-[calc(100vh-52px)] px-4 pb-24 pt-7 sm:px-8">
       <div className="mx-auto max-w-6xl">
         {/* Editorial Archive Header */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#CFC7B8] pb-5">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b-[1.5px] border-[#2A2A2E]/20 pb-5">
           <div>
             <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8A8177] uppercase">
               LOCAL ARCHIVE · INDEXEDDB
@@ -31,29 +32,42 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </h1>
           </div>
 
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            onClick={onCreateNew}
-            className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#1E1B18] px-4 py-2 text-xs font-medium text-[#FDFCF9] transition hover:bg-[#D1493B]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            新建空白画布
-          </motion.button>
+          <div className="flex items-center gap-2">
+            <AccentPicker />
+            <button
+              type="button"
+              onClick={onCreateNew}
+              className="key key-accent inline-flex h-9 items-center gap-1.5 px-4 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>新建空白画布</span>
+            </button>
+          </div>
         </div>
 
         {projects.length === 0 ? (
-          <div className="flex flex-col items-center justify-center border border-dashed border-[#BEB5A6] bg-[#F7F4EE]/80 py-24 text-center">
-            <div className="font-editorial text-2xl text-[#3C3630] italic">No spreads yet.</div>
-            <p className="mt-1.5 text-xs text-[#857C72]">
-              在拼贴画布中添加照片或贴纸后，系统会自动为你保存草稿到这里
-            </p>
-            <button
-              onClick={onCreateNew}
-              className="mt-5 inline-flex items-center gap-1.5 border border-[#1E1B18] bg-[#FDFCF9] px-4 py-1.5 text-xs font-medium text-[#1E1B18] transition hover:bg-[#1E1B18] hover:text-[#FDFCF9]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              进入拼贴工作台
-            </button>
+          <div className="floating-studio-panel mx-auto max-w-lg overflow-hidden">
+            <div className="win-bar">
+              <span>♥ archive.exe</span>
+              <span className="flex items-center gap-1">
+                <span className="win-dot text-[9px] leading-none">–</span>
+                <span className="win-dot text-[8px] leading-none">□</span>
+              </span>
+            </div>
+            <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+              <div className="font-editorial text-2xl text-[#3C3630] italic">No spreads yet.</div>
+              <p className="mt-1.5 text-xs text-[#7D756B]">
+                在拼贴画布中添加照片或套用模板后，系统会自动为你保存在这里
+              </p>
+              <button
+                type="button"
+                onClick={onCreateNew}
+                className="key key-accent mt-5 inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>进入拼贴工作台</span>
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,11 +77,26 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...SPRING_SNAPPY, delay: idx * 0.04 }}
-                className="group border border-[#D4CCBD] bg-[#F7F4EE] transition hover:border-[#1E1B18]"
+                className="floating-studio-panel group overflow-hidden transition hover:-translate-y-0.5"
               >
+                <div className="win-bar">
+                  <span className="truncate pr-2">
+                    ♥ spread_{String(idx + 1).padStart(2, '0')}.exe
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteProject(p.id)}
+                    title="删除草稿"
+                    className="win-dot text-[9px] leading-none hover:bg-[#F5E0DE]"
+                  >
+                    ×
+                  </button>
+                </div>
+
                 <button
+                  type="button"
                   onClick={() => onOpenProject(p)}
-                  className="relative block aspect-[4/3] w-full overflow-hidden border-b border-[#DDD6C8] bg-[#EAE5DC] p-4"
+                  className="relative block aspect-4/3 w-full overflow-hidden border-b-[1.5px] border-[#2A2A2E] bg-[#EAE5DC] p-4"
                 >
                   {p.thumbnail ? (
                     <img
@@ -80,7 +109,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       NO PREVIEW
                     </div>
                   )}
-                  <span className="absolute left-3 top-3 border border-[#D4CCBD] bg-[#FDFCF9] px-2 py-0.5 font-mono-tech text-[10px] text-[#4E4740]">
+                  <span className="key-chip absolute left-3 top-3 px-2 py-0.5 font-mono-tech text-[10px]">
                     {p.screens}P · {p.ratio}
                   </span>
                 </button>
@@ -88,10 +117,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 <div className="flex items-center justify-between px-4 py-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-semibold text-[#1E1B18]">
+                      <span className="truncate text-sm font-bold text-[#1E1B18]">
                         {p.title}
                       </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9A9186] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#D1493B]" />
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#8A8177]" />
                     </div>
                     <div className="mt-0.5 font-mono-tech text-[10px] text-[#8A8177]">
                       {new Date(p.updatedAt).toLocaleString('zh-CN', {
@@ -100,16 +129,16 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         hour: '2-digit',
                         minute: '2-digit',
                       })}{' '}
-                      · {p.layers.length} LAYERS
+                      · {p.layers.length} 图层
                     </div>
                   </div>
 
                   <button
-                    onClick={() => onDeleteProject(p.id)}
-                    title="删除草稿"
-                    className="p-1.5 text-[#9A9186] transition hover:bg-[#F5E0DE] hover:text-[#D1493B]"
+                    type="button"
+                    onClick={() => onOpenProject(p)}
+                    className="key key-accent px-3 py-1 text-[11px]"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    继续编辑
                   </button>
                 </div>
               </motion.article>

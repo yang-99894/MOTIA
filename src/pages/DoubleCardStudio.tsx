@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { RotateCw, Upload, Download, Sparkles } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { Download, RotateCw, Sparkles, Sticker, Trash2, Upload } from 'lucide-react'
+import { OFFICIAL_STICKERS } from '../assets/assetRegistry'
+import { ALL_STICKERS } from '../assets/stickerLibrary'
+import { AccentPicker } from '../components/AccentPicker'
 import { loadImage, readFileAsDataURL } from '../utils/storage'
 
 interface DoubleCardStudioProps {
@@ -11,6 +13,18 @@ type CardStyle = 'polaroid' | 'photocard'
 type PaperTheme = 'white' | 'cream' | 'blush' | 'mint' | 'dark'
 type BackPattern = 'lined' | 'postcard' | 'dots' | 'blank'
 type CardFilter = 'none' | 'cream' | 'warm' | 'film' | 'bw'
+
+interface CardStickerPin {
+  id: string
+  side: 'front' | 'back'
+  src: string
+  name: string
+  /** Normalized 0..1 relative to card width & height */
+  nx: number
+  ny: number
+  scale: number
+  rotation: number
+}
 
 const PAPER_THEMES: Record<
   PaperTheme,
@@ -30,6 +44,11 @@ const FILTER_CSS: Record<CardFilter, string> = {
   film: 'contrast(1.08) saturate(0.92) sepia(0.12)',
   bw: 'grayscale(1) contrast(1.08)',
 }
+
+const CURATED_CARD_STICKERS = [
+  ...ALL_STICKERS.slice(0, 16),
+  ...OFFICIAL_STICKERS.slice(4, 10),
+]
 
 export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
   onRegisterHeaderActions,
@@ -53,7 +72,16 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
   const [backFont, setBackFont] = useState<'hand' | 'serif' | 'caveat'>('hand')
   const [showStamp, setShowStamp] = useState(true)
 
+  // Front & Back interactive real stickers!
+  const [pins, setPins] = useState<CardStickerPin[]>([])
+  const [activePinId, setActivePinId] = useState<string | null>(null)
+  const stickerImgCache = useRef<Map<string, HTMLImageElement>>(new Map())
+  const cardStageRef = useRef<HTMLDivElement | null>(null)
+  const dragPinRef = useRef<{ id: string; startX: number; startY: number; origNx: number; origNy: number } | null>(null)
+
   const theme = PAPER_THEMES[paperTheme]
+  const currentSide: 'front' | 'back' = flipped ? 'back' : 'front'
+  const activePin = pins.find((p) => p.id === activePinId && p.side === currentSide) || null
 
   useEffect(() => {
     if (!photoUrl) {
@@ -72,7 +100,62 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
     e.target.value = ''
   }
 
-  const renderFrontCanvas = () => {
+  const handleAddCardSticker = async (src: string, name: string) => {
+    if (!stickerImgCache.current.has(src)) {
+      try {
+        const img = await loadImage(src)
+        stickerImgCache.current.set(src, img)
+      } catch {
+        // ignore
+      }
+    }
+    const newPin: CardStickerPin = {
+      id: `pin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      side: currentSide,
+      src,
+      name,
+      nx: 0.78 + (Math.random() - 0.5) * 0.14,
+      ny: currentSide === 'front' ? 0.14 + Math.random() * 0.12 : 0.78,
+      scale: 1,
+      rotation: Math.round((Math.random() - 0.5) * 20),
+    }
+    setPins((prev) => [...prev, newPin])
+    setActivePinId(newPin.id)
+  }
+
+  const drawSideStickersOnCanvas = async (
+    ctx: CanvasRenderingContext2D,
+    side: 'front' | 'back',
+    W: number,
+    H: number
+  ) => {
+    const sidePins = pins.filter((p) => p.side === side)
+    for (const p of sidePins) {
+      let img = stickerImgCache.current.get(p.src)
+      if (!img) {
+        try {
+          img = await loadImage(p.src)
+          stickerImgCache.current.set(p.src, img)
+        } catch {
+          continue
+        }
+      }
+      const baseSize = W * 0.23 * p.scale
+      const ratio = (img.width || 1) / (img.height || 1)
+      const dw = ratio >= 1 ? baseSize : baseSize * ratio
+      const dh = ratio >= 1 ? baseSize / ratio : baseSize
+      ctx.save()
+      ctx.translate(p.nx * W, p.ny * H)
+      ctx.rotate((p.rotation * Math.PI) / 180)
+      ctx.shadowColor = 'rgba(30, 27, 24, 0.2)'
+      ctx.shadowBlur = 14
+      ctx.shadowOffsetY = 5
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh)
+      ctx.restore()
+    }
+  }
+
+  const renderFrontCanvas = async () => {
     const W = 900
     const H = cardStyle === 'polaroid' ? 1120 : 1260
     const canvas = document.createElement('canvas')
@@ -131,10 +214,12 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
       ctx.textBaseline = 'middle'
       ctx.fillText(frontCaption, W / 2, H - bottomSpace / 2)
     }
+
+    await drawSideStickersOnCanvas(ctx, 'front', W, H)
     return canvas
   }
 
-  const renderBackCanvas = () => {
+  const renderBackCanvas = async () => {
     const W = 900
     const H = cardStyle === 'polaroid' ? 1120 : 1260
     const canvas = document.createElement('canvas')
@@ -240,12 +325,14 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
     ctx.textAlign = 'right'
     ctx.fillText(`✦ ${stampDate}`, W - 84, H - 70)
     ctx.globalAlpha = 1
+
+    await drawSideStickersOnCanvas(ctx, 'back', W, H)
     return canvas
   }
 
-  const handleExport = (mode: 'pair' | 'front' | 'back') => {
-    const frontC = renderFrontCanvas()
-    const backC = renderBackCanvas()
+  const handleExport = async (mode: 'pair' | 'front' | 'back') => {
+    const frontC = await renderFrontCanvas()
+    const backC = await renderBackCanvas()
 
     if (mode === 'front' || mode === 'back') {
       const a = document.createElement('a')
@@ -289,27 +376,43 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
   useEffect(() => {
     if (!onRegisterHeaderActions) return
     onRegisterHeaderActions(
-      <div className="flex items-center gap-2">
-        <motion.button
-          whileTap={{ scale: 0.96 }}
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
           onClick={() => setFlipped((f) => !f)}
-          className="inline-flex h-7 items-center gap-1 border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 text-xs font-medium text-[#1E1B18] transition hover:border-[#1E1B18]"
+          className="key inline-flex h-8 items-center gap-1 px-2.5 text-xs"
         >
           <RotateCw className="h-3.5 w-3.5" />
-          {flipped ? '翻回正面' : '翻到背面写字'}
-        </motion.button>
-        <motion.button
-          whileTap={{ scale: 0.96 }}
+          <span>{flipped ? '翻回正面' : '翻到背面'}</span>
+        </button>
+        <AccentPicker />
+        <button
+          type="button"
           onClick={() => handleExport('pair')}
-          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#24211E] px-4 text-xs font-medium text-[#FDFBF8] shadow-xs transition hover:bg-[#3B3530]"
+          className="key key-accent inline-flex h-8 items-center gap-1 px-3.5 text-xs"
         >
           <Download className="h-3.5 w-3.5" />
-          导出双面拼图
-        </motion.button>
+          <span>导出双面</span>
+        </button>
       </div>
     )
     return () => onRegisterHeaderActions(null)
-  }, [flipped, loadedImg, cardStyle, paperTheme, filter, frontCaption, backPattern, backTitle, backNote, stampDate, stampPlace, backFont, showStamp])
+  }, [
+    flipped,
+    loadedImg,
+    cardStyle,
+    paperTheme,
+    filter,
+    frontCaption,
+    backPattern,
+    backTitle,
+    backNote,
+    stampDate,
+    stampPlace,
+    backFont,
+    showStamp,
+    pins,
+  ])
 
   const fontClass =
     backFont === 'hand'
@@ -318,10 +421,71 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
         ? 'font-caveat'
         : 'font-serif-sc'
 
+  const renderInteractiveStickerOverlays = (side: 'front' | 'back') =>
+    pins
+      .filter((p) => p.side === side)
+      .map((p) => {
+        const selected = p.id === activePinId
+        return (
+          <img
+            key={p.id}
+            src={p.src}
+            alt={p.name}
+            draggable={false}
+            onClick={(e) => {
+              e.stopPropagation()
+              setActivePinId(p.id)
+            }}
+            onPointerDown={(e) => {
+              e.stopPropagation()
+              ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+              setActivePinId(p.id)
+              dragPinRef.current = {
+                id: p.id,
+                startX: e.clientX,
+                startY: e.clientY,
+                origNx: p.nx,
+                origNy: p.ny,
+              }
+            }}
+            onPointerMove={(e) => {
+              const drag = dragPinRef.current
+              if (!drag || drag.id !== p.id || !cardStageRef.current) return
+              e.stopPropagation()
+              const rect = cardStageRef.current.getBoundingClientRect()
+              const signX = side === 'back' ? 1 : 1
+              const nx = Math.max(
+                0.06,
+                Math.min(0.94, drag.origNx + ((e.clientX - drag.startX) / rect.width) * signX)
+              )
+              const ny = Math.max(
+                0.06,
+                Math.min(0.94, drag.origNy + (e.clientY - drag.startY) / rect.height)
+              )
+              setPins((prev) => prev.map((x) => (x.id === p.id ? { ...x, nx, ny } : x)))
+            }}
+            onPointerUp={(e) => {
+              e.stopPropagation()
+              dragPinRef.current = null
+            }}
+            className={`absolute z-20 w-[78px] cursor-grab touch-none object-contain active:cursor-grabbing ${
+              selected
+                ? 'drop-shadow-[0_0_8px_rgba(210,80,105,0.75)]'
+                : 'drop-shadow-[0_4px_10px_rgba(30,27,24,0.22)]'
+            }`}
+            style={{
+              left: `${p.nx * 100}%`,
+              top: `${p.ny * 100}%`,
+              transform: `translate(-50%, -50%) scale(${p.scale}) rotate(${p.rotation}deg)`,
+            }}
+          />
+        )
+      })
+
   return (
     <div className="sunlit-paper-desk flex h-[calc(100dvh-52px)] w-full flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3.5">
-      {/* Upper 3D Flip Stage (mobile ~48%, desktop full desk) */}
-      <main className="relative flex h-[48dvh] shrink-0 flex-col items-center justify-center p-3 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-4">
+      {/* Upper 3D Flip Stage */}
+      <main className="relative flex h-[46dvh] shrink-0 flex-col items-center justify-center p-3 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-4">
         <div className="pointer-events-none absolute left-5 top-4 hidden items-center gap-2 font-mono-tech text-[10px] tracking-wider text-[#8C8378] sm:flex">
           <span>DOUBLE-SIDED CARD</span>
           <span>·</span>
@@ -330,10 +494,11 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
 
         <div
           onClick={() => setFlipped((f) => !f)}
-          className="perspective-1200 scale-[0.72] cursor-pointer select-none sm:scale-90 lg:scale-100"
-          title="点击卡片 3D 翻转"
+          className="perspective-1200 scale-[0.70] cursor-pointer select-none sm:scale-90 lg:scale-100"
+          title="点击卡片空白处 3D 翻转（贴纸可自由拖拽）"
         >
           <div
+            ref={cardStageRef}
             className={`preserve-3d relative transition-transform duration-700 ease-out ${
               cardStyle === 'polaroid' ? 'h-[400px] w-[320px]' : 'h-[430px] w-[305px]'
             } ${flipped ? 'rotate-y-180' : ''}`}
@@ -361,7 +526,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-[#8E8276]">
                     <Sparkles className="h-5 w-5" />
-                    <span>右侧上传正面照片</span>
+                    <span>上传正面照片</span>
                   </div>
                 )}
               </div>
@@ -373,6 +538,7 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
               >
                 {frontCaption || ' '}
               </div>
+              {renderInteractiveStickerOverlays('front')}
             </div>
 
             {/* BACK */}
@@ -409,237 +575,336 @@ export const DoubleCardStudio: React.FC<DoubleCardStudioProps> = ({
                 </p>
               </div>
               <div className="text-right font-mono-tech text-[11px] opacity-50">✦ {stampDate}</div>
+              {renderInteractiveStickerOverlays('back')}
             </div>
           </div>
         </div>
 
-        <p className="mt-1 font-mono-tech text-[10px] tracking-wider text-[#8C8378] uppercase lg:mt-5">
-          CLICK CARD TO FLIP 3D
-        </p>
+        <button
+          type="button"
+          onClick={() => setFlipped((f) => !f)}
+          className="key mt-1 inline-flex items-center gap-1.5 px-3 py-1 text-[11px] lg:mt-4"
+        >
+          <RotateCw className="h-3 w-3" />
+          <span>点击 3D 翻转预览（当前：{flipped ? '背面' : '正面'}）</span>
+        </button>
       </main>
 
-      {/* Lower Docked Sheet on Mobile / Right Floating Inspector on Desktop */}
-      <aside className="floating-studio-panel studio-scroll flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto rounded-b-none! p-4 pb-[calc(16px+env(safe-area-inset-bottom))] lg:w-[320px] lg:flex-none lg:rounded-[20px]! lg:pb-4">
-        <div className="grid grid-cols-2 border border-[#DDD6C8] bg-[#FDFCF9]">
-          <button
-            onClick={() => setFlipped(false)}
-            className={`py-2 text-xs font-medium transition ${
-              !flipped ? 'bg-[#1E1B18] text-[#FDFCF9]' : 'text-[#6C655D] hover:text-[#1E1B18]'
-            }`}
-          >
-            正面照片
-          </button>
-          <button
-            onClick={() => setFlipped(true)}
-            className={`py-2 text-xs font-medium transition ${
-              flipped ? 'bg-[#1E1B18] text-[#FDFCF9]' : 'text-[#6C655D] hover:text-[#1E1B18]'
-            }`}
-          >
-            背面写字
-          </button>
+      {/* Retro .exe Control Window */}
+      <aside className="floating-studio-panel flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-b-none! pb-[env(safe-area-inset-bottom)] lg:w-[336px] lg:flex-none lg:rounded-[16px]! lg:pb-0">
+        <div className="win-bar shrink-0">
+          <span>♥ card.exe</span>
+          <span className="flex items-center gap-1">
+            <span className="win-dot text-[9px] leading-none">–</span>
+            <span className="win-dot text-[8px] leading-none">□</span>
+          </span>
         </div>
 
-        {!flipped ? (
-          <div className="space-y-4">
-            <label className="flex cursor-pointer items-center justify-center gap-2 border border-dashed border-[#B9AFA0] bg-[#FDFCF9] py-3 text-xs font-medium text-[#1E1B18] transition hover:border-[#1E1B18]">
-              <Upload className="h-3.5 w-3.5" />
-              上传正面照片
-              <input type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-            </label>
-
-            <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">卡片版型</div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {(
-                  [
-                    ['polaroid', '经典拍立得'],
-                    ['photocard', '圆角双面小卡'],
-                  ] as [CardStyle, string][]
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    onClick={() => setCardStyle(id)}
-                    className={`border py-1.5 text-xs ${
-                      cardStyle === id
-                        ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">相纸色调</div>
-              <div className="grid grid-cols-5 gap-1.5">
-                {(Object.keys(PAPER_THEMES) as PaperTheme[]).map((k) => (
-                  <button
-                    key={k}
-                    onClick={() => setPaperTheme(k)}
-                    className={`flex flex-col items-center gap-1 border p-1 ${
-                      paperTheme === k ? 'border-[#1E1B18] bg-[#FDFCF9]' : 'border-[#DDD6C8]'
-                    }`}
-                  >
-                    <span
-                      className="h-6 w-full border border-black/10"
-                      style={{ backgroundColor: PAPER_THEMES[k].bg }}
-                    />
-                    <span className="text-[9px] text-[#554E47]">
-                      {PAPER_THEMES[k].name.slice(0, 2)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">照片滤镜</div>
-              <div className="grid grid-cols-5 gap-1">
-                {(
-                  [
-                    ['none', '原图'],
-                    ['cream', '奶油'],
-                    ['warm', '暖阳'],
-                    ['film', '胶片'],
-                    ['bw', '黑白'],
-                  ] as [CardFilter, string][]
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    onClick={() => setFilter(id)}
-                    className={`border py-1 text-[10px] ${
-                      filter === id
-                        ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-1 text-[11px] font-medium text-[#5A534B]">正面题字</div>
-              <input
-                value={frontCaption}
-                onChange={(e) => setFrontCaption(e.target.value)}
-                className="w-full border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none focus:border-[#1E1B18]"
-              />
-            </div>
+        <div className="px-3.5 pt-3">
+          <div className="seg-track grid grid-cols-2 gap-1 p-1">
+            <button
+              type="button"
+              onClick={() => setFlipped(false)}
+              className={`py-1.5 text-xs font-bold transition ${
+                !flipped ? 'seg-on' : 'text-[#6C655D]'
+              }`}
+            >
+              正面照片
+            </button>
+            <button
+              type="button"
+              onClick={() => setFlipped(true)}
+              className={`py-1.5 text-xs font-bold transition ${
+                flipped ? 'seg-on' : 'text-[#6C655D]'
+              }`}
+            >
+              背面写字
+            </button>
           </div>
-        ) : (
-          <div className="space-y-3.5">
-            <div>
-              <div className="mb-1.5 text-[11px] font-medium text-[#5A534B]">背面纸张底纹</div>
-              <div className="grid grid-cols-4 gap-1">
+        </div>
+
+        <div className="studio-scroll flex-1 space-y-4 overflow-y-auto p-4">
+          {!flipped ? (
+            <div className="space-y-3.5">
+              <label className="key key-accent flex cursor-pointer items-center justify-center gap-1.5 py-2.5 text-xs">
+                <Upload className="h-3.5 w-3.5" />
+                <span>上传 / 更换正面照片</span>
+                <input type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+              </label>
+
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">卡片版型</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(
+                    [
+                      ['polaroid', '经典拍立得'],
+                      ['photocard', '圆角追星小卡'],
+                    ] as [CardStyle, string][]
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setCardStyle(id)}
+                      className={`py-1.5 text-xs ${
+                        cardStyle === id ? 'key-chip is-on' : 'key-chip'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">相纸色调</div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {(Object.keys(PAPER_THEMES) as PaperTheme[]).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setPaperTheme(k)}
+                      className={`flex flex-col items-center gap-1 p-1 ${
+                        paperTheme === k ? 'key-chip is-on' : 'key-chip'
+                      }`}
+                    >
+                      <span
+                        className="h-5 w-full rounded-[4px] border border-black/15"
+                        style={{ backgroundColor: PAPER_THEMES[k].bg }}
+                      />
+                      <span className="text-[9px]">{PAPER_THEMES[k].name.slice(0, 2)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">照片滤镜</div>
+                <div className="grid grid-cols-5 gap-1">
+                  {(
+                    [
+                      ['none', '原图'],
+                      ['cream', '奶油'],
+                      ['warm', '暖阳'],
+                      ['film', '胶片'],
+                      ['bw', '黑白'],
+                    ] as [CardFilter, string][]
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setFilter(id)}
+                      className={`py-1 text-[10px] ${
+                        filter === id ? 'key-chip is-on' : 'key-chip'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1 text-[11px] font-bold text-[#4E4740]">正面题字</div>
+                <input
+                  value={frontCaption}
+                  onChange={(e) => setFrontCaption(e.target.value)}
+                  className="key-field w-full px-2.5 py-1.5 text-xs outline-none"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              <div>
+                <div className="mb-1.5 text-[11px] font-bold text-[#4E4740]">背面纸张底纹</div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      ['lined', '横线'],
+                      ['postcard', '明信片'],
+                      ['dots', '点阵'],
+                      ['blank', '纯色'],
+                    ] as [BackPattern, string][]
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setBackPattern(id)}
+                      className={`py-1.5 text-[11px] ${
+                        backPattern === id ? 'key-chip is-on' : 'key-chip'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1 text-[11px] font-bold text-[#4E4740]">抬头</div>
+                <input
+                  value={backTitle}
+                  onChange={(e) => setBackTitle(e.target.value)}
+                  className="key-field w-full px-2.5 py-1.5 text-xs outline-none"
+                />
+              </div>
+
+              <div>
+                <div className="mb-1 text-[11px] font-bold text-[#4E4740]">背面手写日记</div>
+                <textarea
+                  rows={3}
+                  value={backNote}
+                  onChange={(e) => setBackNote(e.target.value)}
+                  className="key-field w-full p-2 text-xs leading-relaxed outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
                 {(
                   [
-                    ['lined', '横线'],
-                    ['postcard', '明信片'],
-                    ['dots', '点阵'],
-                    ['blank', '纯色'],
-                  ] as [BackPattern, string][]
+                    ['hand', '手写中文'],
+                    ['serif', '文艺宋体'],
+                    ['caveat', '英文花体'],
+                  ] as const
                 ).map(([id, label]) => (
                   <button
                     key={id}
-                    onClick={() => setBackPattern(id)}
-                    className={`border py-1.5 text-[11px] ${
-                      backPattern === id
-                        ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                        : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
+                    type="button"
+                    onClick={() => setBackFont(id)}
+                    className={`py-1.5 text-[11px] ${
+                      backFont === id ? 'key-chip is-on' : 'key-chip'
                     }`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div>
-              <div className="mb-1 text-[11px] font-medium text-[#5A534B]">抬头</div>
-              <input
-                value={backTitle}
-                onChange={(e) => setBackTitle(e.target.value)}
-                className="w-full border border-[#DDD6C8] bg-[#FDFCF9] px-2.5 py-1.5 text-xs outline-none focus:border-[#1E1B18]"
-              />
+              <div className="space-y-2 border-t border-[#DDD6C8] pt-3">
+                <label className="flex items-center justify-between text-xs font-medium text-[#4E4740]">
+                  <span>朱砂日期邮戳</span>
+                  <input
+                    type="checkbox"
+                    checked={showStamp}
+                    onChange={(e) => setShowStamp(e.target.checked)}
+                    className="accent-[#2A2A2E]"
+                  />
+                </label>
+                {showStamp && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      value={stampDate}
+                      onChange={(e) => setStampDate(e.target.value)}
+                      className="key-field px-2 py-1 font-mono-tech text-[11px] outline-none"
+                    />
+                    <input
+                      value={stampPlace}
+                      onChange={(e) => setStampPlace(e.target.value)}
+                      className="key-field px-2 py-1 font-mono-tech text-[11px] outline-none"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
+          )}
 
-            <div>
-              <div className="mb-1 text-[11px] font-medium text-[#5A534B]">背面手写日记</div>
-              <textarea
-                rows={4}
-                value={backNote}
-                onChange={(e) => setBackNote(e.target.value)}
-                className="w-full border border-[#DDD6C8] bg-[#FDFCF9] p-2 text-xs leading-relaxed outline-none focus:border-[#1E1B18]"
-              />
-            </div>
-
-            <div className="grid grid-cols-3 gap-1">
-              {(
-                [
-                  ['hand', '手写中文'],
-                  ['serif', '文艺宋体'],
-                  ['caveat', '英文花体'],
-                ] as const
-              ).map(([id, label]) => (
+          {/* Real Sticker Decoration Strip (works on BOTH Front & Back!) */}
+          <div className="space-y-2 border-t border-[#DDD6C8] pt-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E4740]">
+                <Sticker className="h-3.5 w-3.5" />
+                给{flipped ? '背面' : '正面'}贴装饰（可拖拽）
+              </span>
+              {activePin && (
                 <button
-                  key={id}
-                  onClick={() => setBackFont(id)}
-                  className={`border py-1.5 text-[11px] ${
-                    backFont === id
-                      ? 'border-[#1E1B18] bg-[#1E1B18] text-[#FDFCF9]'
-                      : 'border-[#DDD6C8] bg-[#FDFCF9] text-[#4E4740]'
-                  }`}
+                  type="button"
+                  onClick={() => {
+                    setPins((prev) => prev.filter((p) => p.id !== activePin.id))
+                    setActivePinId(null)
+                  }}
+                  className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#C85A4B]"
                 >
-                  {label}
+                  <Trash2 className="h-3 w-3" />
+                  移除选中
+                </button>
+              )}
+            </div>
+
+            <div className="sticker-sheet-bg no-scrollbar flex items-center gap-2 overflow-x-auto rounded-xl border-[1.5px] border-[#2A2A2E] p-2">
+              {CURATED_CARD_STICKERS.map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => handleAddCardSticker(st.src, st.name)}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-1 transition hover:scale-110 active:scale-95"
+                  title={st.name}
+                >
+                  <img src={st.src} alt={st.name} className="max-h-full max-w-full object-contain" />
                 </button>
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-[#DDD6C8] pt-3">
-              <label className="flex items-center justify-between text-xs text-[#4E4740]">
-                <span>朱砂日期邮戳</span>
-                <input
-                  type="checkbox"
-                  checked={showStamp}
-                  onChange={(e) => setShowStamp(e.target.checked)}
-                  className="accent-[#1E1B18]"
-                />
-              </label>
-              {showStamp && (
-                <div className="grid grid-cols-2 gap-1.5">
+            {activePin && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <div className="mb-0.5 flex justify-between text-[10px] text-[#5A534B]">
+                    <span>贴纸大小</span>
+                    <span className="font-mono-tech">{Math.round(activePin.scale * 100)}%</span>
+                  </div>
                   <input
-                    value={stampDate}
-                    onChange={(e) => setStampDate(e.target.value)}
-                    className="border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1 font-mono-tech text-[11px] outline-none"
-                  />
-                  <input
-                    value={stampPlace}
-                    onChange={(e) => setStampPlace(e.target.value)}
-                    className="border border-[#DDD6C8] bg-[#FDFCF9] px-2 py-1 font-mono-tech text-[11px] outline-none"
+                    type="range"
+                    min={55}
+                    max={180}
+                    value={Math.round(activePin.scale * 100)}
+                    onChange={(e) =>
+                      setPins((prev) =>
+                        prev.map((p) =>
+                          p.id === activePin.id ? { ...p, scale: Number(e.target.value) / 100 } : p
+                        )
+                      )
+                    }
+                    className="studio-slider w-full"
                   />
                 </div>
-              )}
-            </div>
+                <div>
+                  <div className="mb-0.5 flex justify-between text-[10px] text-[#5A534B]">
+                    <span>旋转</span>
+                    <span className="font-mono-tech">{activePin.rotation}°</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={-90}
+                    max={90}
+                    value={activePin.rotation}
+                    onChange={(e) =>
+                      setPins((prev) =>
+                        prev.map((p) =>
+                          p.id === activePin.id ? { ...p, rotation: Number(e.target.value) } : p
+                        )
+                      )
+                    }
+                    className="studio-slider w-full"
+                  />
+                </div>
+              </div>
+            )}
           </div>
-        )}
 
-        <div className="mt-auto grid grid-cols-2 gap-1.5 border-t border-[#DDD6C8] pt-3">
-          <button
-            onClick={() => handleExport('front')}
-            className="border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-xs text-[#3C3630] transition hover:border-[#1E1B18]"
-          >
-            仅导出正面
-          </button>
-          <button
-            onClick={() => handleExport('back')}
-            className="border border-[#DDD6C8] bg-[#FDFCF9] py-2 text-xs text-[#3C3630] transition hover:border-[#1E1B18]"
-          >
-            仅导出背面
-          </button>
+          <div className="grid grid-cols-2 gap-1.5 border-t border-[#DDD6C8] pt-3">
+            <button
+              type="button"
+              onClick={() => handleExport('front')}
+              className="key py-2 text-xs"
+            >
+              仅导出正面
+            </button>
+            <button
+              type="button"
+              onClick={() => handleExport('back')}
+              className="key py-2 text-xs"
+            >
+              仅导出背面
+            </button>
+          </div>
         </div>
       </aside>
     </div>
