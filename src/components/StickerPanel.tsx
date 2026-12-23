@@ -49,7 +49,7 @@ export const StickerPanel: React.FC<StickerPanelProps> = ({
   return (
     <div className="space-y-3">
       {/* Row 1: Top-Level Tabs (我的 | 最近 | 精选 | 贴纸库) */}
-      <div className="flex items-center gap-1 rounded-full border border-[#E5E0D5] bg-[#F2EFE7] p-1">
+      <div className="flex items-center gap-1 seg-track rounded-full border border-[#E5E0D5] bg-[#F2EFE7] p-1">
         {(
           [
             ['mine', `我的`],
@@ -65,7 +65,7 @@ export const StickerPanel: React.FC<StickerPanelProps> = ({
               onClick={() => setTopTab(id)}
               className={`flex-1 whitespace-nowrap rounded-full py-1.5 text-[11px] font-medium transition ${
                 active
-                  ? 'bg-[#292A27] text-[#FAF8F3] shadow-2xs'
+                  ? 'seg-on'
                   : 'text-[#6C6B66] hover:text-[#292A27]'
               }`}
             >
@@ -86,8 +86,8 @@ export const StickerPanel: React.FC<StickerPanelProps> = ({
                 onClick={() => setActiveCat(cat.id)}
                 className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                   active
-                    ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
-                    : 'border-[#E5E0D5] bg-[#FDFCF9] text-[#5E5A54] hover:border-[#292A27]/40'
+                    ? 'key-chip is-on'
+                    : 'key-chip'
                 }`}
               >
                 <span className="text-[11px]">{cat.emoji}</span>

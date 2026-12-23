@@ -97,7 +97,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
   return (
     <div className="space-y-3.5">
       {/* 4-Tab Pill Header: 自定义 | 纯色 | 渐变色 | 材质 */}
-      <div className="flex items-center gap-1 rounded-full border border-[#E5E0D5] bg-[#F2EFE7] p-1">
+      <div className="flex items-center gap-1 seg-track rounded-full border border-[#E5E0D5] bg-[#F2EFE7] p-1">
         {(
           [
             ['custom', '自定义'],
@@ -116,7 +116,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
               }}
               className={`flex-1 whitespace-nowrap rounded-full py-1.5 text-[11px] font-medium transition ${
                 active
-                  ? 'bg-[#292A27] text-[#FAF8F3] shadow-2xs'
+                  ? 'seg-on'
                   : 'text-[#6C6B66] hover:text-[#292A27]'
               }`}
             >
@@ -291,7 +291,7 @@ export const BackgroundPanel: React.FC<BackgroundPanelProps> = ({ value, onChang
                   setEditingCustomGradient(true)
                   onChange({ ...value, mode: 'gradient', gradient: currentGrad })
                 }}
-                className="flex w-full items-center justify-between rounded-xl border border-[#DFD7C9] bg-[#FDFCF9] px-3 py-2 text-xs font-medium text-[#292A27] transition hover:border-[#292A27]"
+                className="key flex w-full items-center justify-between rounded-xl border border-[#DFD7C9] bg-[#FDFCF9] px-3 py-2 text-xs font-medium text-[#292A27] transition hover:border-[#292A27]"
               >
                 <span className="inline-flex items-center gap-2">
                   <span

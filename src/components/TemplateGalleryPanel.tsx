@@ -156,7 +156,7 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
         <button
           type="button"
           onClick={() => openShowcaseAt(activeTemplateId || undefined)}
-          className="inline-flex items-center gap-1 rounded-full bg-[#292A27] px-2.5 py-1 text-[10px] font-medium text-[#FAF8F3] shadow-xs transition hover:bg-[#3D3E3A]"
+          className="key key-accent inline-flex items-center gap-1 rounded-full bg-[#292A27] px-2.5 py-1 text-[10px] font-medium text-[#FAF8F3] shadow-xs transition hover:bg-[#3D3E3A]"
         >
           <Maximize2 className="h-2.5 w-2.5" />
           <span>大图广场</span>
@@ -176,7 +176,7 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
             <button
               type="button"
               onClick={onTriggerBatchReplace}
-              className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#292A27] px-2 py-1.5 text-[11px] font-medium text-[#FAF8F3] transition hover:bg-[#3D3E3A]"
+              className="key key-accent inline-flex items-center justify-center gap-1 rounded-lg bg-[#292A27] px-2 py-1.5 text-[11px] font-medium text-[#FAF8F3] transition hover:bg-[#3D3E3A]"
             >
               <ImagePlus className="h-3 w-3 shrink-0" />
               <span className="truncate">批量换我的图</span>
@@ -184,7 +184,7 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
             <button
               type="button"
               onClick={onClearToPlusSlots}
-              className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#D4CBBBE0] bg-[#FDFCF9] px-2 py-1.5 text-[11px] font-medium text-[#3C3630] transition hover:border-[#292A27]"
+              className="key inline-flex items-center justify-center gap-1 rounded-lg border border-[#D4CBBBE0] bg-[#FDFCF9] px-2 py-1.5 text-[11px] font-medium text-[#3C3630] transition hover:border-[#292A27]"
             >
               <Plus className="h-3 w-3 shrink-0" />
               <span className="truncate">变空白 + 框</span>
@@ -204,8 +204,8 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
               onClick={() => setCategory(cat.id)}
               className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                 active
-                  ? 'bg-[#292A27] text-[#FAF8F3]'
-                  : 'border border-[#E2DACB] bg-[#FDFCF9] text-[#5E574F] hover:border-[#292A27]'
+                  ? 'key-chip is-on'
+                  : 'key-chip'
               }`}
             >
               {cat.label}
@@ -271,7 +271,7 @@ export const TemplateGalleryPanel: React.FC<TemplateGalleryPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onApplyTemplate(tpl, false)}
-                    className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white transition hover:bg-white hover:text-[#18181B]"
+                    className="key key-accent inline-flex shrink-0 items-center gap-0.5 px-2 py-0.5 text-[10px]"
                   >
                     <ArrowDownToLine className="h-2.5 w-2.5" />
                     <span>使用</span>

@@ -21,6 +21,13 @@
 
 :root {
   color-scheme: light;
+  /* Keycap system · user-switchable accent (set by utils/accentTheme.ts) */
+  --key-ink: #2A2A2E;
+  --key-cream: #EEE8DC;
+  --key-cream-deep: #E2DACB;
+  --accent: #F5B7C6;
+  --accent-ink: #8E2F45;
+  --key-dots: radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 1.3px) 0 0 / 6px 6px;
   font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 
@@ -65,15 +72,162 @@ body {
   background-size: 100% 100%, 22px 22px;
 }
 
-/* Soft floating ivory studio panel */
+/* Outlined keycap-era studio panel (retro window body) */
 .floating-studio-panel {
-  background: rgba(250, 248, 243, 0.92);
-  border: 1px solid rgba(229, 224, 213, 0.92);
-  border-radius: 20px;
+  background: #F7F4EE;
+  border: 1.5px solid var(--key-ink);
+  border-radius: 16px;
   box-shadow:
-    0 2px 6px rgba(41, 42, 39, 0.035),
-    0 14px 36px rgba(41, 42, 39, 0.065);
-  backdrop-filter: blur(12px);
+    0 3px 0 var(--key-ink),
+    0 14px 30px rgba(42, 42, 46, 0.1);
+}
+
+/* =========================================================
+   KEYCAP BUTTON SYSTEM (描边 + 点点纹理 + 实体底影)
+   Unlayered on purpose so it overrides Tailwind utilities.
+   ========================================================= */
+.key,
+.key-chip,
+.key-tab.is-on,
+.seg-on {
+  --fill: var(--key-cream);
+  --txt: var(--key-ink);
+  border: 1.5px solid var(--key-ink) !important;
+  border-radius: 10px !important;
+  color: var(--txt) !important;
+  font-weight: 700;
+  background: var(--key-dots), var(--fill) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.1),
+    0 2px 0 var(--key-ink);
+  transition:
+    transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+.key:not(:disabled):hover,
+.key-chip:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.1),
+    0 3px 0 var(--key-ink);
+}
+.key:not(:disabled):active,
+.key-chip:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.18),
+    0 0 0 var(--key-ink);
+}
+.key:disabled {
+  opacity: 0.4;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9), 0 1px 0 var(--key-ink);
+}
+.key-accent,
+.key-chip.is-on,
+.seg-on {
+  --fill: var(--accent);
+  --txt: var(--accent-ink);
+}
+.key-ink {
+  --fill: #2E2E33;
+  --txt: #FAF8F3;
+  background: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.3px) 0 0 / 6px 6px, #2E2E33 !important;
+}
+.key-deep {
+  --fill: var(--key-cream-deep);
+}
+
+/* Small inactive chip: flatter, still outlined */
+.key-chip {
+  font-weight: 600;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 1.5px 0 var(--key-ink);
+}
+.key-chip.is-on {
+  font-weight: 800;
+}
+
+/* Text-only tab; active becomes a keycap */
+.key-tab {
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  color: #7A7268;
+  font-weight: 700;
+  transition: color 0.14s ease;
+}
+.key-tab:hover {
+  color: var(--key-ink);
+}
+.key-tab.is-on {
+  --fill: var(--key-cream-deep);
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 1.5px 0 var(--key-ink);
+}
+
+/* Recessed segmented track */
+.seg-track {
+  background: #E4DED3 !important;
+  border: 1.5px solid #CFC6B6 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+.seg-track > * {
+  border-radius: 9px !important;
+}
+.seg-on {
+  border-radius: 9px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 1.5px 0 var(--key-ink);
+}
+
+/* Recessed input field */
+.key-field {
+  background: #FFFDF9;
+  border: 1.5px solid var(--key-ink);
+  border-radius: 9px;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Retro .exe window chrome */
+.win-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: 1.5px solid var(--key-ink);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%),
+    var(--accent);
+  color: var(--accent-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+.win-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 1.5px solid var(--key-ink);
+  background: #F3EEE6;
+  color: var(--key-ink);
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+/* Dark square toast */
+.key-toast {
+  border-radius: 8px;
+  background: #2A2A2E;
+  color: #FAF8F3;
 }
 
 /* Translucent sticker sheet backing */
@@ -83,13 +237,14 @@ body {
   background-size: 14px 14px;
 }
 
-/* Soft sleek studio range slider */
+/* Keycap range slider: outlined track + square cap thumb */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 3px;
-  border-radius: 999px;
-  background: #DDD7C9;
+  height: 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--key-ink);
+  background: #FFFDF9;
   outline: none;
 }
 
@@ -97,17 +252,27 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: #292A27;
-  border: 2px solid #FAF8F3;
-  box-shadow: 0 2px 6px rgba(41, 42, 39, 0.22);
+  height: 22px;
+  border-radius: 5px;
+  border: 1.5px solid var(--key-ink);
+  background: var(--accent);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 1.5px 0 var(--key-ink);
   cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+input[type="range"].studio-slider::-webkit-slider-thumb:active {
+  transform: translateY(1px) scaleY(0.94);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid var(--key-ink);
+  background: var(--accent);
+  box-shadow: 0 1.5px 0 var(--key-ink);
+  cursor: pointer;
 }
 
 /* 3D card flip perspective utilities */
@@ -123,6 +288,15 @@ input[type="range"].studio-slider::-webkit-slider-thumb:hover {
 }
 .rotate-y-180 {
   transform: rotateY(180deg);
+}
+
+/* Hide scrollbars cleanly for horizontal pill & dock strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Subtle custom scrollbars */

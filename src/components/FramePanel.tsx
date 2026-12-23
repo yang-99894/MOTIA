@@ -47,8 +47,8 @@ export const FramePanel: React.FC<FramePanelProps> = ({
           onClick={() => setActiveTab('recent')}
           className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-medium transition ${
             activeTab === 'recent'
-              ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
-              : 'border-[#E5E0D5] bg-[#FDFCF9] text-[#5E5A54] hover:border-[#292A27]/40'
+              ? 'key-chip is-on'
+              : 'key-chip'
           }`}
         >
           最近使用
@@ -61,8 +61,8 @@ export const FramePanel: React.FC<FramePanelProps> = ({
               onClick={() => setActiveTab(cat.id)}
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-medium transition ${
                 active
-                  ? 'border-[#292A27] bg-[#292A27] text-[#FAF8F3]'
-                  : 'border-[#E5E0D5] bg-[#FDFCF9] text-[#5E5A54] hover:border-[#292A27]/40'
+                  ? 'key-chip is-on'
+                  : 'key-chip'
               }`}
             >
               {cat.label}
@@ -73,12 +73,12 @@ export const FramePanel: React.FC<FramePanelProps> = ({
 
       {/* When a FrameLayer is already selected on canvas: switch in-place vs add another frame */}
       {hasSelectedFrame && (
-        <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[#DFD8CA] bg-[#F2EFE7] p-1 text-[11px]">
+        <div className="flex items-center justify-between gap-1.5 seg-track rounded-xl border border-[#DFD8CA] bg-[#F2EFE7] p-1 text-[11px]">
           <button
             onClick={() => setInsertMode('replace')}
             className={`flex-1 rounded-lg py-1 font-medium transition ${
               insertMode === 'replace'
-                ? 'bg-[#292A27] text-[#FAF8F3]'
+                ? 'seg-on'
                 : 'text-[#6A635B] hover:text-[#292A27]'
             }`}
           >
@@ -88,7 +88,7 @@ export const FramePanel: React.FC<FramePanelProps> = ({
             onClick={() => setInsertMode('add')}
             className={`inline-flex items-center justify-center gap-1 rounded-lg px-2.5 py-1 font-medium transition ${
               insertMode === 'add'
-                ? 'bg-[#292A27] text-[#FAF8F3]'
+                ? 'seg-on'
                 : 'text-[#6A635B] hover:text-[#292A27]'
             }`}
           >
